@@ -145,9 +145,9 @@ export async function toggleFollow(followerId: string, followingId: string): Pro
   }
   const { error } = await sb.from('follows').insert({ follower_id: followerId, following_id: followingId, status: 'active' });
   if (error) throw error;
-  // create notification for followed user (actor is current user)
   if (followingId !== followerId) {
-    await sb.from('notifications').insert({ user_id: followingId, actor_id: followerId, type: 'follow', message: 'empezó a seguirte.' }).then(({ error: nErr }) => { if (nErr) console.error(nErr); });
+    const { error: nErr } = await sb.from('notifications').insert({ user_id: followingId, actor_id: followerId, type: 'follow', message: 'empezó a seguirte.' });
+    if (nErr) console.error(nErr);
   }
   emitRefresh();
   return { following: true };
@@ -179,10 +179,6 @@ export async function updateProfile(userId: string, updates: Partial<Pick<User, 
   if (updates.isPrivate !== undefined) payload.is_private = updates.isPrivate;
   const { error } = await sb.from('profiles').update(payload).eq('id', userId);
   if (error) throw error;
-  if (typeof updates.isPrivate === 'boolean') {
-    await sb.from('user_settings').upsert({ user_id: userId, privacy: { privateProfile: updates.isPrivate, allowMessagesFrom: 'everyone', showActivity: true } }, { onConflict: 'user_id' });
-    // simpler: also update privacy json via rpc-less merge by reading then writing would be better; keep minimal.
-  }
   emitRefresh();
 }
 

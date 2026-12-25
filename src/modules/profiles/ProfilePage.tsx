@@ -75,7 +75,7 @@ export default function ProfilePage() {
       </header>
 
       <div style={{ height: 200, background: '#1a1a1a', position: 'relative', overflow: 'hidden' }}>
-        <img src={user.cover} alt="Portada" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(100%)', opacity: 0.85 }} />
+        <img src={user.cover} alt="Portada" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: 0.92 }} />
         {isMe && (<>
           <input ref={coverRef} type="file" accept="image/*" hidden onChange={(e) => { void onCover(e.target.files?.[0] || null); }} />
           <button onClick={() => coverRef.current?.click()} style={{ position: 'absolute', right: 16, bottom: 16, background: 'rgba(0,0,0,0.65)', color: 'white', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 10, padding: '8px 10px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, minHeight:44 }}><Camera size={15} /> Cambiar portada</button>
@@ -146,3 +146,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+
