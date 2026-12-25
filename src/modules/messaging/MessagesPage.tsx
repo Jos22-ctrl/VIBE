@@ -22,17 +22,17 @@ export default function MessagesPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const convs = useMemo(() => (user ? listConversations(user.id) : []), [user?.id, db.conversations, db.messages]);
+  const convs = useMemo(() => (user ? listConversations(user.id) : []), [user, db]);
   const active = useMemo(() => convs.find((c) => c.id === conversationId) || null, [convs, conversationId]);
   const other = active && user ? getOtherParticipant(active, user.id) : null;
-  const messages = useMemo(() => (active ? getConversationMessages(active.id) : []), [active?.id, db.messages]);
+  const messages = useMemo(() => (active ? getConversationMessages(active.id) : []), [active, db]);
 
   useEffect(() => {
     if (active && user) {
       markConversationRead(active.id, user.id);
       emitRefresh();
     }
-  }, [active, user?.id, messages.length]);
+  }, [active, user, messages.length]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -292,4 +292,5 @@ export default function MessagesPage() {
     </div>
   );
 }
+
 
