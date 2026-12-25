@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Post } from '@/types';
 import { getDb } from '@/lib/db';
 import { useAuth } from '@/hooks/useAuth';
-import { timeAgo, cn } from '@/lib/utils';
+import { timeAgo } from '@/lib/utils';
 import { getPostStats, toggleLike, toggleBookmark, toggleRepost, deletePost, editPost, createPost } from '@/services/posts';
 import { emitRefresh } from '@/hooks/useAppData';
 
@@ -195,3 +195,4 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
     </article>
   );
 }
+

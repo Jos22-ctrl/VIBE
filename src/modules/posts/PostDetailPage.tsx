@@ -17,7 +17,7 @@ export default function PostDetailPage() {
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<string | null>(null);
 
-  const comments = useMemo(() => post ? getComments(post.id) : [], [db, post?.id]);
+  const comments = useMemo(() => post ? getComments(post.id) : [], [post?.id]);
 
   if (!post) {
     return (
@@ -92,3 +92,4 @@ export default function PostDetailPage() {
     </div>
   );
 }
+
