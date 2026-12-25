@@ -6,11 +6,12 @@ import { getSettings, updateSettings as updateSettingsSvc } from '@/services/set
 type AuthCtx = {
   user: User | null;
   settings: UserSettings | null;
-  refresh: () => void;
+  loading: boolean;
+  refresh: () => Promise<void>;
   login: (identifier: string, password: string) => Promise<AuthResult>;
   register: (data: { name: string; handle: string; email: string; password: string }) => Promise<AuthResult>;
   logout: () => Promise<void>;
-  updateSettings: (patch: Partial<UserSettings>) => void;
+  updateSettings: (patch: Partial<UserSettings>) => Promise<void>;
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -18,41 +19,47 @@ const Ctx = createContext<AuthCtx | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [settings, setSettings] = useState<UserSettings | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(() => {
-    void (async () => {
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
       const u = await getCurrentUser();
       setUser(u);
-      setSettings(u ? getSettings(u.id) : null);
-    })();
+      setSettings(u ? await getSettings(u.id) : null);
+    } catch (e) {
+      console.error('[VIBE] refresh auth error', e);
+      setUser(null);
+      setSettings(null);
+    } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   useEffect(() => {
-    const h = () => refresh();
+    const h = () => { void refresh(); };
     window.addEventListener('vibe:auth-changed', h);
     return () => window.removeEventListener('vibe:auth-changed', h);
   }, [refresh]);
 
   const login = async (identifier: string, password: string) => {
     const r = await loginSvc(identifier, password);
-    if (r.ok) { setUser(r.user); setSettings(getSettings(r.user.id)); }
+    if (r.ok) { setUser(r.user); setSettings(await getSettings(r.user.id)); }
     return r;
   };
   const register = async (data: { name: string; handle: string; email: string; password: string }) => {
     const r = await registerSvc(data);
-    if (r.ok) { setUser(r.user); setSettings(getSettings(r.user.id)); }
+    if (r.ok) { setUser(r.user); setSettings(await getSettings(r.user.id)); }
     return r;
   };
   const logout = async () => { await logoutSvc(); setUser(null); setSettings(null); };
-  const updateSettings = (patch: Partial<UserSettings>) => {
+  const updateSettings = async (patch: Partial<UserSettings>) => {
     if (!user) return;
-    updateSettingsSvc(user.id, patch);
-    setSettings(getSettings(user.id));
+    const next = await updateSettingsSvc(user.id, patch);
+    setSettings(next);
   };
 
-  return <Ctx.Provider value={{ user, settings, refresh, login, register, logout, updateSettings }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, settings, loading, refresh, login, register, logout, updateSettings }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {

@@ -4,6 +4,7 @@ import { AppLayout, AuthLayout } from '@/layouts/AppLayout';
 import LoginPage from '@/modules/auth/LoginPage';
 import RegisterPage from '@/modules/auth/RegisterPage';
 import RecoverPage from '@/modules/auth/RecoverPage';
+import ResetPasswordPage from '@/modules/auth/ResetPasswordPage';
 import HomePage from '@/modules/feed/HomePage';
 import ExplorePage from '@/modules/explore/ExplorePage';
 import MessagesPage from '@/modules/messaging/MessagesPage';
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/recover" element={<RecoverPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
 
           <Route element={<AppLayout />}>
@@ -31,8 +33,8 @@ export default function App() {
             <Route path="/messages/:conversationId" element={<MessagesPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/bookmarks" element={<BookmarksPage />} />
-            <Route path="/profile/:handle" element={<ProfilePage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/profile/:handle" element={<ProfilePage />} />
             <Route path="/post/:postId" element={<PostDetailPage />} />
           </Route>
 
