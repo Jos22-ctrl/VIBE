@@ -6,6 +6,7 @@ import { logout } from '@/services/auth';
 import { useNavigate } from 'react-router-dom';
 import { Shield, User, Bell, Palette, Lock, SlidersHorizontal, Save, AlertCircle } from 'lucide-react';
 import type { UserSettings } from '@/types';
+import { MadeInGuatemala } from '@/components/Brand';
 
 type Tab = 'account' | 'profile' | 'privacy' | 'security' | 'notifications' | 'appearance' | 'content';
 
@@ -27,11 +28,12 @@ export default function SettingsPage() {
   const [bio, setBio] = useState(user?.bio || '');
   const [location, setLocation] = useState(user?.location || '');
   const [website, setWebsite] = useState(user?.website || '');
+  const [handle, setHandle] = useState(user?.handle || '');
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (user) { setName(user.name || ''); setBio(user.bio || ''); setLocation(user.location || ''); setWebsite(user.website || ''); } }, [user?.id]);
+  useEffect(() => { if (user) { setName(user.name || ''); setBio(user.bio || ''); setLocation(user.location || ''); setWebsite(user.website || ''); setHandle(user.handle || ''); } }, [user?.id]);
   if (!user || !settings) return null;
 
   const saveProfile = async () => {
@@ -39,6 +41,20 @@ export default function SettingsPage() {
     try { await updateProfile(user.id, { name, bio, location, website }); await refresh(); emitRefresh(); setMsg('Perfil actualizado.'); }
     catch (e: any) { setError(e?.message || 'No se pudo guardar.'); }
     finally { setSaving(false); }
+  };
+
+  const saveHandle = async () => {
+    const clean = handle.trim().replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(clean)) { setError('El usuario debe tener 3-20 caracteres (letras, números o _).'); setMsg(''); return; }
+    setSaving(true); setError(''); setMsg('');
+    try {
+      await updateProfile(user.id, { handle: clean } as any);
+      await refresh(); emitRefresh(); setMsg('Nombre de usuario actualizado.');
+    } catch (e: any) {
+      const m = String(e?.message || '').toLowerCase();
+      if (m.includes('duplicate') || m.includes('unique') || m.includes('already') || m.includes('profiles_handle')) setError('Ese nombre de usuario ya está en uso.');
+      else setError(e?.message || 'No se pudo actualizar el usuario.');
+    } finally { setSaving(false); }
   };
 
   const patchSettings = async (patch: Partial<UserSettings>) => {
@@ -56,7 +72,7 @@ export default function SettingsPage() {
         <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: 14 }}>Gestiona tu cuenta y tu experiencia en VIBE.</p>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '260px minmax(0,1fr)', minHeight: 'calc(100vh - 80px)' }} className="settings-grid">
+      <div style={{ display: 'grid', gridTemplateColumns: '260px minmax(0,1fr)', minHeight: 'calc(100dvh - 80px)' }} className="settings-grid">
         <aside style={{ borderRight: '1px solid var(--border)', padding: 12 }}>
           {tabs.map((t) => { const Icon = t.icon; const active = tab === t.key; return (
             <button key={t.key} onClick={() => { setTab(t.key); setMsg(''); setError(''); }} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 12px', borderRadius: 12, border: 'none', background: active ? 'var(--bg-elev-2)' : 'transparent', color: active ? 'var(--text)' : 'var(--text-muted)', cursor: 'pointer', textAlign: 'left', fontWeight: active ? 700 : 500, marginBottom: 4, minHeight:44 }}>
@@ -73,7 +89,13 @@ export default function SettingsPage() {
           {error && <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 10, background: 'var(--bg-elev)', border: '1px solid var(--border)', color: 'var(--text)', fontSize: 14, display:'flex', gap:8 }}><AlertCircle size={16}/><span>{error}</span></div>}
 
           {tab === 'account' && <Section title="Información de cuenta" desc="Datos básicos de tu cuenta.">
-            <Field label="Nombre de usuario"><input className="vibe-input" value={`@${user.handle}`} disabled readOnly /></Field>
+            <Field label="Nombre de usuario">
+              <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
+                <input className="vibe-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="usuario" style={{ flex: 1, minWidth: 180 }} />
+                <button className="vibe-btn vibe-btn-primary" onClick={() => void saveHandle()} disabled={saving || handle.trim().replace(/^@/,'').toLowerCase() === user.handle.toLowerCase()}>{saving ? 'Guardando...' : 'Guardar usuario'}</button>
+              </div>
+              <div style={{ fontSize:12, color:'var(--text-faint)', marginTop:6 }}>3-20 caracteres: letras, números o _. Puede cambiar mayúsculas/minúsculas, pero no repetirse con otro usuario.</div>
+            </Field>
             <div style={{ fontSize:13, color:'var(--text-muted)', lineHeight:1.7 }}>Tu correo se usa solo para iniciar sesión y no se muestra públicamente en VIBE.</div>
           </Section>}
 
@@ -86,7 +108,7 @@ export default function SettingsPage() {
           </Section>}
 
           {tab === 'privacy' && <Section title="Privacidad" desc="Controla quién puede ver e interactuar contigo.">
-            <ToggleRow label="Perfil privado" desc="Solo tus seguidores aprobados podrán ver tu contenido (base preparada)." checked={settings.privacy.privateProfile} onChange={(v) => void patchSettings({ privacy: { ...settings.privacy, privateProfile: v } })} />
+            <ToggleRow label="Perfil privado" desc="Solo tus seguidores aprobados podrán ver tu contenido." checked={settings.privacy.privateProfile} onChange={(v) => void patchSettings({ privacy: { ...settings.privacy, privateProfile: v } })} />
             <ToggleRow label="Mostrar actividad" desc="Permitir que se muestre actividad general de tu cuenta." checked={settings.privacy.showActivity} onChange={(v) => void patchSettings({ privacy: { ...settings.privacy, showActivity: v } })} />
             <Field label="Quién puede enviarte mensajes"><select className="vibe-input" value={settings.privacy.allowMessagesFrom} onChange={(e) => void patchSettings({ privacy: { ...settings.privacy, allowMessagesFrom: e.target.value as any } })}><option value="everyone">Todos</option><option value="following">Personas que sigues</option><option value="none">Nadie</option></select></Field>
           </Section>}
@@ -117,12 +139,11 @@ export default function SettingsPage() {
 
           {tab === 'content' && <Section title="Preferencias de contenido" desc="Ajustes básicos de contenido.">
             <ToggleRow label="Filtro de contenido sensible" desc="Oculta contenido marcado como sensible cuando esté disponible." checked={settings.content.sensitiveFilter} onChange={(v) => void patchSettings({ content: { ...settings.content, sensitiveFilter: v } })} />
-            <div style={{ padding: '14px 0', borderBottom: '1px solid var(--border-soft)', color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.8 }}>
-              Desarrollado por X21 Group ⚡
-Con el apoyo de OpenCode
-Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya
-            </div>
           </Section>}
+
+          <div style={{ marginTop: 28, paddingTop: 16, borderTop: '1px solid var(--border-soft)' }}>
+            <MadeInGuatemala />
+          </div>
         </div>
       </div>
       <style>{`@media (max-width: 900px){ .settings-grid{ grid-template-columns: 1fr !important; } .settings-grid aside{ border-right:none !important; border-bottom:1px solid var(--border); display:flex; overflow:auto; gap:6px; } .settings-grid aside button{ width:auto !important; white-space:nowrap; } }`}</style>
@@ -146,4 +167,3 @@ function ToggleRow({ label, desc, checked, onChange }: { label: string; desc: st
     </div>
   );
 }
-

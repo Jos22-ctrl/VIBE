@@ -2,6 +2,7 @@ import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Sidebar, MobileNav } from './Sidebar';
 import { RightRail } from './RightRail';
 import { useAuth } from '@/hooks/useAuth';
+import { MadeInGuatemala } from '@/components/Brand';
 
 export function AppLayout() {
   const { user, loading } = useAuth();
@@ -31,9 +32,7 @@ export function AuthLayout() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 46, height: 46, borderRadius: 14, background: '#F5F5F5', display: 'grid', placeItems: 'center' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M3 7c3 0 4.5 2 9 2s6-2 9-2" stroke="#0A0A0A" strokeWidth="1.8" strokeLinecap="round"/>
-              <path d="M3 12c3 0 4.5 2 9 2s6-2 9-2" stroke="#0A0A0A" strokeWidth="1.8" strokeLinecap="round" opacity=".85"/>
-              <path d="M3 17c3 0 4.5 2 9 2s6-2 9-2" stroke="#0A0A0A" strokeWidth="1.8" strokeLinecap="round" opacity=".65"/>
+              <path d="M6 6L12 18L18 6" stroke="#0A0A0A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </div>
           <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em' }}>VIBE</span>
@@ -56,10 +55,10 @@ export function AuthLayout() {
             ))}
           </div>
         </div>
-        <div style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.8, whiteSpace: 'pre-line' }}>© 2026 VIBE
-Desarrollado por X21 Group ⚡
-Con el apoyo de OpenCode
-Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya</div>
+        <div style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.8 }}>
+          <div style={{ marginBottom: 8 }}>© 2026 VIBE</div>
+          <MadeInGuatemala />
+        </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) 20px' }}>
         <div style={{ width: '100%', maxWidth: 440 }}>
@@ -70,3 +69,5 @@ Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya</div>
     </div>
   );
 }
+
+

@@ -99,6 +99,18 @@ export async function register(data: { name: string; handle: string; email: stri
 
   if (hasSupabase()) {
     const supabase = requireSupabase();
+    // Pre-check handle availability (case-insensitive) to avoid trigger failure / generic errors.
+    const { data: existingHandle, error: handleErr } = await supabase
+      .from('profiles')
+      .select('id')
+      .ilike('handle', handle)
+      .maybeSingle();
+    if (handleErr) {
+      console.error('[VIBE] handle pre-check error', handleErr);
+      // continue; DB unique constraint will still protect
+    }
+    if (existingHandle) return { ok: false, error: 'Ese nombre de usuario ya está en uso.' };
+
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
@@ -106,7 +118,8 @@ export async function register(data: { name: string; handle: string; email: stri
     });
     if (signUpError) {
       const msg = signUpError.message.toLowerCase();
-      if (msg.includes('already') || msg.includes('registered')) return { ok: false, error: 'Ese correo ya está en uso.' };
+      if (msg.includes('already') || msg.includes('registered') || msg.includes('exists')) return { ok: false, error: 'Ese correo ya está en uso.' };
+      if (msg.includes('duplicate') || msg.includes('unique') || msg.includes('handle')) return { ok: false, error: 'Ese nombre de usuario ya está en uso.' };
       return { ok: false, error: signUpError.message || 'No se pudo crear la cuenta.' };
     }
     const authUser = signUpData.user;

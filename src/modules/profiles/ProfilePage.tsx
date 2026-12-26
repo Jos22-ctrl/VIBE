@@ -18,6 +18,7 @@ export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [counts, setCounts] = useState({ followers: 0, following: 0 });
   const [following, setFollowing] = useState(false);
+  const [followPending, setFollowPending] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [tab, setTab] = useState<'posts' | 'replies' | 'media' | 'likes'>('posts');
   const [editing, setEditing] = useState(false);
@@ -61,7 +62,7 @@ export default function ProfilePage() {
   const onAvatar = async (file: File | null) => { if (!file || !isMe) return; if (file.size > 4 * 1024 * 1024) { setError('Usa una imagen de hasta 4 MB.'); return; } try { const url = await uploadProfileImage(user.id, file, 'avatar'); await updateProfile(user.id, { avatar: url }); await refresh(); await load(); emitRefresh(); } catch (e: any) { setError(e?.message || 'No se pudo subir avatar.'); } };
   const onCover = async (file: File | null) => { if (!file || !isMe) return; if (file.size > 6 * 1024 * 1024) { setError('Usa una imagen de hasta 6 MB.'); return; } try { const url = await uploadProfileImage(user.id, file, 'cover'); await updateProfile(user.id, { cover: url }); await refresh(); await load(); emitRefresh(); } catch (e: any) { setError(e?.message || 'No se pudo subir portada.'); } };
   const startMessage = async () => { if (!me) return; try { const conv = await getOrCreateConversation(me.id, user.id); navigate(`/messages/${conv.id}`); } catch (e: any) { setError(e?.message || 'No se pudo abrir el chat.'); } };
-  const doFollow = async () => { if (!me) return; try { const r = await toggleFollow(me.id, user.id); setFollowing(r.following); setCounts(await followCounts(user.id)); emitRefresh(); } catch (e: any) { setError(e?.message || 'No se pudo actualizar seguimiento.'); } };
+  const doFollow = async () => { if (!me) return; try { const r = await toggleFollow(me.id, user.id); setFollowing(r.following); setFollowPending(r.pending); setCounts(await followCounts(user.id)); emitRefresh(); } catch (e: any) { setError(e?.message || 'No se pudo actualizar seguimiento.'); } };
 
   const canSeeContent = !user.isPrivate || isMe || following;
 
@@ -93,7 +94,7 @@ export default function ProfilePage() {
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             {!isMe && me && <button className="vibe-btn vibe-btn-ghost" style={{ padding: '10px 12px' }} onClick={() => void startMessage()}><Mail size={16} /></button>}
-            {isMe ? <button className="vibe-btn vibe-btn-ghost" onClick={openEdit}>Editar perfil</button> : me && <button className={following ? 'vibe-btn vibe-btn-ghost' : 'vibe-btn vibe-btn-primary'} onClick={() => void doFollow()}>{following ? 'Siguiendo' : 'Seguir'}</button>}
+            {isMe ? <button className="vibe-btn vibe-btn-ghost" onClick={openEdit}>Editar perfil</button> : me && <button className={(following || followPending) ? 'vibe-btn vibe-btn-ghost' : 'vibe-btn vibe-btn-primary'} onClick={() => void doFollow()}>{following ? 'Siguiendo' : followPending ? 'Solicitud enviada' : 'Seguir'}</button>}
           </div>
         </div>
 

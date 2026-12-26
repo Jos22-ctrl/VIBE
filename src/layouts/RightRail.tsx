@@ -5,8 +5,8 @@ import { listPosts } from '@/services/posts';
 import { useAuth } from '@/hooks/useAuth';
 import { emitRefresh, useRefresh } from '@/hooks/useAppData';
 import { useEffect, useState } from 'react';
-import { isSupabaseMode } from '@/services/index';
 import type { User } from '@/types';
+import { MadeInGuatemala } from '@/components/Brand';
 
 export function RightRail() {
   const { user } = useAuth();
@@ -37,7 +37,7 @@ export function RightRail() {
   }, [user?.id]);
 
   return (
-    <aside className="right-rail" style={{ position: 'sticky', top: 0, alignSelf: 'start', height: '100vh', overflowY: 'auto', padding: '16px 20px 24px 16px', borderLeft: '1px solid var(--border)' }}>
+    <aside className="right-rail" style={{ position: 'sticky', top: 0, alignSelf: 'start', height: '100dvh', overflowY: 'auto', padding: '16px 20px 24px 16px', borderLeft: '1px solid var(--border)' }}>
       <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) navigate(`/explore?q=${encodeURIComponent(q.trim())}`); }} style={{ position: 'relative', marginBottom: 18 }}>
         <Search size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
         <input className="vibe-input vibe-input-icon" placeholder="Buscar usuarios o posts" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -82,12 +82,8 @@ export function RightRail() {
         )}
       </div>
 
-      <div className="vibe-card" style={{ padding: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <div style={{ width: 10, height: 10, borderRadius: 999, background: isSupabaseMode() ? 'var(--text)' : 'var(--text-faint)', boxShadow: '0 0 0 4px rgba(255,255,255,0.06)' }} />
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{isSupabaseMode() ? 'Conectado a Supabase' : 'Modo local'}</span>
-        </div>
-        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6 }}>{isSupabaseMode() ? 'VIBE está usando Supabase como backend.' : 'Configura VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en tu .env para activar el backend real.'}</p>
+      <div style={{ padding: '8px 4px' }}>
+        <MadeInGuatemala />
       </div>
     </aside>
   );
