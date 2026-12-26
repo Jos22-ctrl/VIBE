@@ -1,34 +1,51 @@
-# VIBE
+<div align="center">
 
-Red social web (estilo X/Twitter, identidad propia) construida con **React + TypeScript + Vite + Tailwind CSS**.
+# VIBE 🇬🇹
 
-## Estado actual
+### La red social hecha en Guatemala
 
-- ✅ UI funcional y responsive (desktop/tablet/móvil)
-- ✅ Feed, perfiles, posts, comentarios, repost/quote, likes, guardados, notificaciones, mensajes, ajustes
-- ✅ Bot de prueba **@Sydia** (respuestas por reglas, marcado como cuenta automatizada)
-- ✅ Datos persistentes en local (demo) con capa de servicios desacoplada
-- ✅ Base preparada para **Supabase** (cliente + schema SQL + auth)
-- 🚧 Migración completa de lectura/escritura a Supabase (en progreso)
+**Hecho con 💙 en Guatemala, corazón del Mundo Maya**
 
-## Ejecutar local
+</div>
+
+---
+
+## Sobre VIBE
+
+VIBE es una red social web creada por **X21 Group**: un espacio para publicar, conversar y conectar, con identidad propia y orgullo chapín.
+
+## Funciones
+
+- Feed, perfiles, publicaciones y comentarios
+- Likes, reposts, citas y guardados
+- Mensajes y notificaciones
+- Diseño adaptable a computadora, tablet y celular
+- **Sydia**, un bot de prueba con respuestas por reglas
+
+## Estado del proyecto
+
+En desarrollo. La conexión completa con Supabase sigue en progreso y hay correcciones de seguridad pendientes, así que todavía no está lista para uso público.
+
+## Tecnologías
+
+React · TypeScript · Vite · Tailwind CSS · Supabase
+
+## Instalación
 
 ```bash
+git clone https://github.com/Jos22-ctrl/VIBE.git
+cd VIBE
 npm install
 npm run dev
 ```
 
-## Build
+Sin configurar nada, funciona en modo demo local.
 
-```bash
-npm run build
-```
-
-## Conectar Supabase (backend real)
+### Conectar Supabase
 
 1. Crea un proyecto en [Supabase](https://supabase.com).
-2. En Supabase SQL Editor ejecuta `supabase/schema.sql`.
-3. Crea un archivo `.env` en la raíz (puedes copiar `.env.example`):
+2. En el SQL Editor, ejecuta `supabase/schema.sql` y luego `supabase/phase1_additions.sql`.
+3. Copia `.env.example` como `.env` y completa:
 
 ```env
 VITE_SUPABASE_URL=https://TU_PROJECT.supabase.co
@@ -37,26 +54,21 @@ VITE_SUPABASE_ANON_KEY=TU_ANON_KEY
 
 4. Reinicia `npm run dev`.
 
-Cuando las variables están presentes, VIBE activa el modo Supabase (auth real). El schema incluye tablas para perfiles, posts, comentarios, likes, follows, mensajes, notificaciones y settings + RLS base.
+## Créditos
 
-## Estructura
+| | |
+|---|---|
+| **Desarrollo** | X21 Group |
+| **Con el apoyo de** | OpenCode |
+| **Revisión de seguridad y README** | Claude, de Anthropic |
+| **Origen** | Guatemala 🇬🇹 |
 
-```text
-src/
-  components/
-  hooks/
-  layouts/
-  lib/          # db local, supabase client, utils
-  modules/
-    auth/ feed/ posts/ profiles/ explore/ messaging/ notifications/ settings/ bots/
-  services/     # capa desacoplada (lista para backend real)
-  types/
-supabase/
-  schema.sql
-```
+---
 
-## Notas
+<div align="center">
 
-- Sin posts artificiales: la base inicia limpia (solo la cuenta bot Sydia).
-- No se exponen claves privadas (solo anon key en `.env`, ignorado por git).
-- FuelGT: no integrado; se dejó preparada la arquitectura para cuentas automatizadas.
+**Hecho por X21 Group · Con el apoyo de OpenCode**
+
+*Orgullosamente guatemalteco, desde el corazón del Mundo Maya*
+
+</div>
