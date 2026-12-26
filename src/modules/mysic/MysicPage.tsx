@@ -44,8 +44,11 @@ export default function MysicPage() {
         ))}
       </div>
       <div style={{ padding: 20, color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.8, borderTop: '1px solid var(--border)' }}>
-        Hecho por X21 Group Con Apoyo de Opencode y Hecho Orgullosamente en guatemala Corazon del Mundo Maya
+        Desarrollado por X21 Group ⚡
+Con el apoyo de OpenCode
+Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya
       </div>
     </div>
   );
 }
+

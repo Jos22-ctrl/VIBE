@@ -118,7 +118,9 @@ export default function SettingsPage() {
           {tab === 'content' && <Section title="Preferencias de contenido" desc="Ajustes básicos de contenido.">
             <ToggleRow label="Filtro de contenido sensible" desc="Oculta contenido marcado como sensible cuando esté disponible." checked={settings.content.sensitiveFilter} onChange={(v) => void patchSettings({ content: { ...settings.content, sensitiveFilter: v } })} />
             <div style={{ padding: '14px 0', borderBottom: '1px solid var(--border-soft)', color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.8 }}>
-              Hecho por X21 Group Con Apoyo de Opencode y Hecho Orgullosamente en guatemala Corazon del Mundo Maya
+              Desarrollado por X21 Group ⚡
+Con el apoyo de OpenCode
+Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya
             </div>
           </Section>}
         </div>
@@ -144,3 +146,4 @@ function ToggleRow({ label, desc, checked, onChange }: { label: string; desc: st
     </div>
   );
 }
+

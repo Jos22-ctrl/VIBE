@@ -1,14 +1,16 @@
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Sidebar, MobileNav } from './Sidebar';
 import { RightRail } from './RightRail';
 import { useAuth } from '@/hooks/useAuth';
 
 export function AppLayout() {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--text-muted)' }}>Cargando...</div>;
+  const location = useLocation();
+  if (loading) return <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--text-muted)' }}>Cargando...</div>;
   if (!user) return <Navigate to="/login" replace />;
+  const focusMode = location.pathname.startsWith('/settings') || location.pathname.startsWith('/messages') || location.pathname.startsWith('/profile');
   return (
-    <div className="vibe-shell">
+    <div className={`vibe-shell ${focusMode ? 'vibe-shell-focus' : ''}`}>
       <Sidebar />
       <main className="vibe-main" style={{ minWidth: 0 }}>
         <Outlet />
@@ -21,7 +23,7 @@ export function AppLayout() {
 
 export function AuthLayout() {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--text-muted)' }}>Cargando...</div>;
+  if (loading) return <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--text-muted)' }}>Cargando...</div>;
   if (user) return <Navigate to="/" replace />;
   return (
     <div className="auth-shell-mobile" style={{ minHeight: '100dvh', display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) minmax(0,0.9fr)', background: 'var(--bg)' }}>
@@ -54,7 +56,10 @@ export function AuthLayout() {
             ))}
           </div>
         </div>
-        <div style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.8 }}>© 2026 VIBE<br/>Hecho por X21 Group Con Apoyo de Opencode y Hecho Orgullosamente en guatemala Corazon del Mundo Maya</div>
+        <div style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.8, whiteSpace: 'pre-line' }}>© 2026 VIBE
+Desarrollado por X21 Group ⚡
+Con el apoyo de OpenCode
+Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya</div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) 20px' }}>
         <div style={{ width: '100%', maxWidth: 440 }}>
@@ -65,4 +70,3 @@ export function AuthLayout() {
     </div>
   );
 }
-
