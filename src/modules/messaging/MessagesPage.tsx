@@ -91,13 +91,13 @@ export default function MessagesPage() {
   };
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--overlay)', backdropFilter: 'blur(14px)', position: 'sticky', top: 0, zIndex: 10 }}>
+    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <header style={{ padding: 'calc(16px + env(safe-area-inset-top, 0px)) 20px 16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', position: 'sticky', top: 0, zIndex: 10 }}>
         <h1 className="page-title" style={{ margin: 0 }}>Mensajes</h1>
       </header>
 
       {error && <div style={{ padding: '10px 20px', color: 'var(--text-muted)', display:'flex', gap:8, borderBottom:'1px solid var(--border)' }}><AlertCircle size={16}/><span>{error}</span></div>}
-      <div style={{ display: 'grid', gridTemplateColumns: active ? '340px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }} className="messages-grid">
+      <div style={{ display: 'grid', gridTemplateColumns: active ? '340px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }} className={`messages-grid ${active ? '' : 'no-active'}`}>
         <div style={{ borderRight: active ? '1px solid var(--border)' : 'none', minHeight: 0, overflowY: 'auto', display: 'block' }} className={active ? 'msg-list-pane' : ''}>
           <div style={{ padding: 16, display: 'flex', gap: 8 }}>
             <div style={{ position: 'relative', flex: 1 }}>
@@ -167,13 +167,13 @@ export default function MessagesPage() {
               <div ref={bottomRef} />
             </div>
 
-            <div style={{ padding: 16, borderTop: '1px solid var(--border)', background: 'var(--overlay)' }}>
-              {imagePreview && <div style={{ marginBottom: 10, position: 'relative', width: 'fit-content' }}><img src={imagePreview} alt="Vista previa" style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--border)' }} /><button onClick={() => { setImageFile(null); setImagePreview(null); }} style={{ position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 999, background: '#222', color: 'white', border: '1px solid var(--border)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}><X size={12} /></button></div>}
+            <div style={{ padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid var(--border)', background: 'var(--overlay)' }}>
+              {imagePreview && <div style={{ marginBottom: 10, position: 'relative', width: 'fit-content' }}><img src={imagePreview} alt="Vista previa" style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--border)' }} /><button onClick={() => { setImageFile(null); setImagePreview(null); }} style={{ position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 999, background: '#222', color: 'white', border: '1px solid var(--border)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}><X size={12} /></button></div>}
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
                 <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onPickImage(e.target.files?.[0] || null)} />
                 <button onClick={() => fileRef.current?.click()} style={{ background: 'none', border: '1px solid var(--border)', color: 'var(--text-muted)', width: 44, height: 44, borderRadius: 12, cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ImageIcon size={18} /></button>
-                <textarea className="vibe-input" rows={1} placeholder="Escribe un mensaje..." value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void onSend(); } }} style={{ resize: 'none', minHeight: 44 }} />
-                <button className="vibe-btn vibe-btn-primary" onClick={() => void onSend()} disabled={sending} style={{ minWidth: 44, padding: '10px 14px' }}><Send size={16} /></button>
+                <textarea className="vibe-input" rows={1} placeholder="Escribe un mensaje..." value={text} onChange={(e) => setText(e.target.value)} style={{ resize: 'none', minHeight: 44, maxHeight: 140 }} />
+                <button className="vibe-btn vibe-btn-primary" onClick={() => void onSend()} disabled={sending} style={{ minWidth: 44, minHeight: 44, padding: '10px 14px' }}><Send size={16} /></button>
               </div>
             </div>
           </div>

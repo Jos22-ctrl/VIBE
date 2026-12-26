@@ -132,7 +132,7 @@ export function MobileNav() {
     { to: user ? `/profile/${user.handle}` : '/login', icon: UserIcon, badge: 0 },
   ];
   return (
-    <nav className="mobile-nav" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, height: 68, background: 'var(--overlay)', backdropFilter: 'blur(14px)', borderTop: '1px solid var(--border)', alignItems: 'center', justifyContent: 'space-around', zIndex: 50, padding: '0 8px env(safe-area-inset-bottom)' }}>
+    <nav className="mobile-nav" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, minHeight: 68, background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid var(--border)', alignItems: 'center', justifyContent: 'space-around', zIndex: 50, padding: '8px 8px calc(8px + env(safe-area-inset-bottom, 0px))' }}>
       {items.map((item) => {
         const Icon = item.icon;
         const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);

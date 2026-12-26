@@ -24,7 +24,7 @@ export function AuthLayout() {
   if (loading) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--text-muted)' }}>Cargando...</div>;
   if (user) return <Navigate to="/" replace />;
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) minmax(0,0.9fr)', background: 'var(--bg)' }}>
+    <div className="auth-shell-mobile" style={{ minHeight: '100dvh', display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) minmax(0,0.9fr)', background: 'var(--bg)' }}>
       <div className="auth-hero" style={{ padding: '48px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderRight: '1px solid var(--border)', background: 'linear-gradient(180deg, #111111 0%, #0A0A0A 100%)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 46, height: 46, borderRadius: 14, background: '#F5F5F5', display: 'grid', placeItems: 'center' }}>
@@ -56,12 +56,12 @@ export function AuthLayout() {
         </div>
         <div style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.8 }}>© 2026 VIBE<br/>Hecho por X21 Group Con Apoyo de Opencode y Hecho Orgullosamente en guatemala Corazon del Mundo Maya</div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) 20px' }}>
         <div style={{ width: '100%', maxWidth: 440 }}>
           <Outlet />
         </div>
       </div>
-      <style>{`@media (max-width: 900px){ .auth-hero{display:none !important;} }`}</style>
+      <style>{`@media (max-width: 900px){ .auth-hero{display:none !important;} .auth-shell-mobile{grid-template-columns:1fr !important;} }`}</style>
     </div>
   );
 }
