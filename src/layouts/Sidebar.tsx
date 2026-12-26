@@ -67,11 +67,7 @@ export function Sidebar() {
       >
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 240 }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', marginBottom: 10, width: 'fit-content' }}>
-            <div style={{ width: 38, height: 38, borderRadius: 12, background: 'var(--text)', display: 'grid', placeItems: 'center' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6L12 18L18 6" stroke="var(--bg)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
+            <img src="/favicon.svg" alt="VIBE" style={{ width: 38, height: 38, borderRadius: 12, display: 'block' }} />
             <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }} className="brand-text">VIBE</span>
           </Link>
 
@@ -165,4 +161,5 @@ export function MobileNav() {
     </nav>
   );
 }
+
 

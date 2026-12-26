@@ -30,11 +30,7 @@ export function AuthLayout() {
     <div className="auth-shell-mobile" style={{ minHeight: '100dvh', display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) minmax(0,0.9fr)', background: 'var(--bg)' }}>
       <div className="auth-hero" style={{ padding: '48px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderRight: '1px solid var(--border)', background: 'linear-gradient(180deg, #111111 0%, #0A0A0A 100%)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 14, background: '#F5F5F5', display: 'grid', placeItems: 'center' }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6L12 18L18 6" stroke="#0A0A0A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
+          <img src="/favicon.svg" alt="VIBE" style={{ width: 46, height: 46, borderRadius: 14, display: 'block' }} />
           <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em' }}>VIBE</span>
         </div>
         <div style={{ maxWidth: 560 }}>
@@ -69,5 +65,6 @@ export function AuthLayout() {
     </div>
   );
 }
+
 
 

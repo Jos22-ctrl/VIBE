@@ -56,8 +56,8 @@ export default function HomePage() {
         <div style={{ padding: 20, display:'grid', gap: 12 }}>{[1,2,3].map(i => <div key={i} className="skeleton" style={{ height: 90 }} />)}</div>
       ) : visible.length === 0 ? (
         <div className="empty-state">
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--bg-elev-2)', border:'1px solid var(--border)', display: 'grid', placeItems: 'center', margin: '0 auto 14px auto' }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L12 18L18 6" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <div style={{ width: 64, height: 64, borderRadius: 18, overflow: 'hidden', margin: '0 auto 14px auto', border:'1px solid var(--border)' }}>
+            <img src="/favicon.svg" alt="VIBE" style={{ width: '100%', height: '100%', display: 'block' }} />
           </div>
           <h3>{tab === 'following' ? 'Tu feed está tranquilo' : 'Aún no hay publicaciones'}</h3>
           <p>{tab === 'following' ? 'Cuando sigas a personas y publiquen, verás su contenido aquí.' : 'Sé la primera persona en publicar algo en VIBE.'}</p>
@@ -68,4 +68,5 @@ export default function HomePage() {
     </div>
   );
 }
+
 
