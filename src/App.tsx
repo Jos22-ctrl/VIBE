@@ -13,6 +13,7 @@ import ProfilePage from '@/modules/profiles/ProfilePage';
 import SettingsPage from '@/modules/settings/SettingsPage';
 import BookmarksPage from '@/modules/feed/BookmarksPage';
 import PostDetailPage from '@/modules/posts/PostDetailPage';
+import MysicPage from '@/modules/mysic/MysicPage';
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/profile/:handle" element={<ProfilePage />} />
             <Route path="/post/:postId" element={<PostDetailPage />} />
+            <Route path="/mysic" element={<MysicPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -44,3 +46,4 @@ export default function App() {
     </AuthProvider>
   );
 }
+

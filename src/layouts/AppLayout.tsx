@@ -54,7 +54,7 @@ export function AuthLayout() {
             ))}
           </div>
         </div>
-        <div style={{ color: 'var(--text-faint)', fontSize: 13 }}>© 2026 VIBE</div>
+        <div style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.8 }}>© 2026 VIBE<br/>Hecho por X21 Group Con Apoyo de Opencode y Hecho Orgullosamente en guatemala Corazon del Mundo Maya</div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 24px' }}>
         <div style={{ width: '100%', maxWidth: 440 }}>
@@ -65,3 +65,4 @@ export function AuthLayout() {
     </div>
   );
 }
+

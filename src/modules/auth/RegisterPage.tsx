@@ -44,7 +44,7 @@ export default function RegisterPage() {
           </div>
         </Field>
         <Field label="Correo electrónico">
-          <input className="vibe-input" type="email" value={form.email} onChange={set('email')} placeholder="tu@correo.com" autoComplete="email" />
+          <input className="vibe-input" type="email" value={form.email} onChange={set('email')} placeholder="tu@correo.com (Gmail, Proton, etc.)" autoComplete="email" />
         </Field>
         <Field label="Contraseña">
           <div style={{ position: 'relative' }}>
