@@ -77,7 +77,30 @@ export async function getPostStatsForPosts(postIds: string[], currentUserId?: st
   }
   const sb = requireSupabase();
   const { data, error } = await sb.rpc('get_post_stats', { post_ids: postIds });
-  if (error) throw error;
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    const missing = error.code === 'PGRST202' || (m.includes('function') && m.includes('get_post_stats') && m.includes('does not exist'));
+    if (!missing) throw error;
+    // Fallback for projects that haven't applied security_fixes.sql yet.
+    const [likesRes, commentsRes, repostsRes, bookmarksRes, myLikes, myReposts, myBookmarks] = await Promise.all([
+      sb.from('likes').select('post_id').in('post_id', postIds),
+      sb.from('comments').select('post_id').in('post_id', postIds),
+      sb.from('reposts').select('post_id').in('post_id', postIds),
+      currentUserId ? sb.from('bookmarks').select('post_id').eq('user_id', currentUserId).in('post_id', postIds) : Promise.resolve({ data: [], error: null } as any),
+      currentUserId ? sb.from('likes').select('post_id').eq('user_id', currentUserId).in('post_id', postIds) : Promise.resolve({ data: [], error: null } as any),
+      currentUserId ? sb.from('reposts').select('post_id').eq('user_id', currentUserId).in('post_id', postIds) : Promise.resolve({ data: [], error: null } as any),
+      currentUserId ? sb.from('bookmarks').select('post_id').eq('user_id', currentUserId).in('post_id', postIds) : Promise.resolve({ data: [], error: null } as any),
+    ]);
+    for (const r of [likesRes, commentsRes, repostsRes, bookmarksRes, myLikes, myReposts, myBookmarks]) { if ((r as any).error) throw (r as any).error; }
+    const count = (rows: any[], key = 'post_id') => { const m = new Map<string, number>(); for (const row of rows || []) m.set(row[key], (m.get(row[key]) || 0) + 1); return m; };
+    const likes = count((likesRes.data || []) as any[]); const comments = count((commentsRes.data || []) as any[]); const reposts = count((repostsRes.data || []) as any[]);
+    const bookmarks = count((bookmarksRes.data || []) as any[]);
+    const likedSet = new Set(((myLikes.data || []) as any[]).map((r: any) => r.post_id));
+    const repostedSet = new Set(((myReposts.data || []) as any[]).map((r: any) => r.post_id));
+    const bookmarkedSet = new Set(((myBookmarks.data || []) as any[]).map((r: any) => r.post_id));
+    for (const id of postIds) out[id] = { likes: likes.get(id) || 0, comments: comments.get(id) || 0, reposts: reposts.get(id) || 0, bookmarks: bookmarks.get(id) || 0, liked: likedSet.has(id), reposted: repostedSet.has(id), bookmarked: bookmarkedSet.has(id) };
+    return out;
+  }
   for (const row of (data || []) as any[]) {
     out[row.post_id] = {
       likes: row.likes_count || 0,
@@ -219,3 +242,4 @@ export async function addComment(postId: string, authorId: string, content: stri
   emitRefresh();
   return rowToComment(data);
 }
+

@@ -70,8 +70,34 @@ export async function getOrCreateConversation(userA: string, userB: string): Pro
   }
   const sb = requireSupabase();
   const { data, error } = await sb.rpc('start_conversation', { other: userB });
-  if (error) throw error;
-  const conv = await getConversation(String(data));
+  let convId: string | null = null;
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    const missing = error.code === 'PGRST202' || (m.includes('function') && m.includes('start_conversation') && m.includes('does not exist'));
+    if (!missing) throw error;
+    // Fallback for projects that haven't applied security_fixes.sql yet.
+    const { data: myConvs } = await sb.from('conversation_participants').select('conversation_id').eq('user_id', userA);
+    const ids = (myConvs || []).map((c: any) => c.conversation_id);
+    if (ids.length) {
+      const { data: otherConvs } = await sb.from('conversation_participants').select('conversation_id').in('conversation_id', ids).eq('user_id', userB);
+      const common = (otherConvs || []).map((c: any) => c.conversation_id);
+      if (common.length) {
+        const { data: convRows } = await sb.from('conversations').select('id,is_bot,conversation_participants(user_id)').in('id', common);
+        const direct = (convRows || []).find((c: any) => !c.is_bot && (c.conversation_participants || []).length === 2);
+        if (direct) convId = direct.id as string;
+      }
+    }
+    if (!convId) {
+      const { data: convRow, error: cErr } = await sb.from('conversations').insert({ is_bot: false }).select('id').single();
+      if (cErr) throw cErr;
+      const { error: pErr } = await sb.from('conversation_participants').insert([{ conversation_id: convRow.id, user_id: userA }, { conversation_id: convRow.id, user_id: userB }]);
+      if (pErr) throw pErr;
+      convId = convRow.id as string;
+    }
+  } else {
+    convId = String(data);
+  }
+  const conv = await getConversation(String(convId));
   if (!conv) throw new Error('No se pudo abrir la conversación.');
   emitRefresh();
   return conv;
@@ -105,7 +131,15 @@ export async function markConversationRead(conversationId: string, userId: strin
   }
   const sb = requireSupabase();
   const { error } = await sb.rpc('mark_read', { conv: conversationId });
-  if (error) throw error;
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    const missing = error.code === 'PGRST202' || (m.includes('function') && m.includes('mark_read') && m.includes('does not exist'));
+    if (!missing) throw error;
+    // Fallback for projects that haven't applied security_fixes.sql yet.
+    const { data } = await sb.from('messages').select('id,read_by').eq('conversation_id', conversationId);
+    const rows = (data || []).filter((r: any) => !(r.read_by || []).includes(userId));
+    await Promise.all(rows.map((r: any) => sb.from('messages').update({ read_by: Array.from(new Set([...(r.read_by || []), userId])) }).eq('id', r.id)));
+  }
   emitRefresh();
 }
 
@@ -126,3 +160,5 @@ export function subscribeToUserMessages(userId: string, onChange: () => void) {
     .subscribe();
   return () => { void sb.removeChannel(channel); };
 }
+
+
