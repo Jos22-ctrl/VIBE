@@ -164,7 +164,7 @@ export function MobileNav() {
     { to: user ? `/profile/${user.handle}` : '/login', icon: UserIcon, badge: 0 },
   ];
   return (
-    <nav className="mobile-nav" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, minHeight: 68, background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', alignItems: 'center', gap: 2, zIndex: 50, padding: '8px 6px calc(8px + env(safe-area-inset-bottom, 0px))' }}>
+    <nav className="mobile-nav" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, minHeight: 68, background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'center', gap: 2, zIndex: 50, padding: '8px 8px calc(8px + env(safe-area-inset-bottom, 0px))' }}>
       {items.map((item) => {
         const Icon = item.icon;
         const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
@@ -178,6 +178,7 @@ export function MobileNav() {
     </nav>
   );
 }
+
 
 
 

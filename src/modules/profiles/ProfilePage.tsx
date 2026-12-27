@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Calendar, MapPin, Link2, BadgeCheck, Bot, Mail, Camera, AlertCircle } from 'lucide-react';
+import { Calendar, MapPin, Link2, BadgeCheck, Bot, Mail, Camera, AlertCircle, Settings } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { emitRefresh, useRefresh } from '@/hooks/useAppData';
 import { getUserByHandle, followCounts, isFollowing, toggleFollow, updateProfile, uploadProfileImage } from '@/services/users';
@@ -71,11 +71,16 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--overlay)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--border)', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
-        <div>
-          <h1 className="page-title" style={{ margin: 0, fontSize: 18 }}>{user.name}</h1>
+      <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--overlay)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--border)', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <div style={{ minWidth: 0 }}>
+          <h1 className="page-title" style={{ margin: 0, fontSize: 18, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</h1>
           <p style={{ margin: '2px 0 0 0', color: 'var(--text-muted)', fontSize: 13 }}>{posts.length} publicaciones</p>
         </div>
+        {isMe && (
+          <Link to="/settings" aria-label="Configuración" style={{ width: 42, height: 42, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg-elev)', color: 'var(--text)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <Settings size={20} />
+          </Link>
+        )}
       </header>
 
       <div style={{ height: 200, background: '#1a1a1a', position: 'relative', overflow: 'hidden' }}>
@@ -150,6 +155,7 @@ export default function ProfilePage() {
     </div>
   );
 }
+
 
 
 
