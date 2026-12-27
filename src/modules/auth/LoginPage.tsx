@@ -6,7 +6,7 @@ import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
@@ -17,7 +17,7 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const r = await login(email, password);
+      const r = await login(identifier, password);
       if (!r.ok) { setError(r.error); return; }
       navigate('/');
     } catch (err: any) {
@@ -34,8 +34,8 @@ export default function LoginPage() {
 
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
-          <label style={{ display: 'block', fontSize: 13, color: '#D7E2F2', marginBottom: 6 }}>Correo electrónico</label>
-          <input className="vibe-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" autoComplete="email" />
+          <label style={{ display: 'block', fontSize: 13, color: '#D7E2F2', marginBottom: 6 }}>Usuario o correo</label>
+          <input className="vibe-input" type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="@usuario o tu@correo.com" autoComplete="username" />
         </div>
         <div>
           <label style={{ display: 'block', fontSize: 13, color: '#D7E2F2', marginBottom: 6 }}>Contraseña</label>

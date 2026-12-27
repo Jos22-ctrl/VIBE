@@ -62,14 +62,47 @@ export async function getCurrentUser(): Promise<User | null> {
   return data ? profileToUser(data) : null;
 }
 
-export async function login(email: string, password: string): Promise<AuthResult> {
-  const ident = email.trim().toLowerCase();
-  if (!ident || !password) return { ok: false, error: 'Completa tu correo y contraseña.' };
+async function resolveLoginEmail(identifierRaw: string): Promise<{ email: string | null; error?: string }> {
+  const ident = identifierRaw.trim().toLowerCase();
+  if (!ident) return { email: null, error: 'Completa tu usuario o correo y contraseña.' };
+  if (ident.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ident)) return { email: null, error: 'Introduce un correo válido.' };
+    return { email: ident };
+  }
+  const handle = ident.replace(/^@/, '');
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) return { email: null, error: 'Usuario o correo incorrectos.' };
+
+  if (!hasSupabase()) {
+    const db = getDb();
+    const user = db.users.find((u) => (u.handle || '').toLowerCase() === handle);
+    return { email: user?.email?.toLowerCase() || null };
+  }
+
+  const supabase = requireSupabase();
+  // Uses a DB-side lookup function (security definer) so login can resolve handle -> email without exposing profiles.email publicly.
+  const { data, error } = await supabase.rpc('get_login_email_by_handle', { p_handle: handle });
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    if (error.code === 'PGRST202' || (m.includes('function') && m.includes('get_login_email_by_handle'))) {
+      return { email: null, error: 'Iniciar sesión con usuario requiere actualizar la base de datos (SQL de soporte/login). Usa tu correo por ahora.' };
+    }
+    console.error('[VIBE] resolveLoginEmail error', error);
+    return { email: null, error: 'No se pudo iniciar sesión con usuario en este momento.' };
+  }
+  const email = typeof data === 'string' ? data : (data as any)?.email;
+  return { email: email ? String(email).toLowerCase() : null };
+}
+
+export async function login(identifier: string, password: string): Promise<AuthResult> {
+  if (!identifier.trim() || !password) return { ok: false, error: 'Completa tu usuario/correo y contraseña.' };
 
   if (hasSupabase()) {
     const supabase = requireSupabase();
-    const { data, error } = await supabase.auth.signInWithPassword({ email: ident, password });
-    if (error || !data.user) return { ok: false, error: 'Correo o contraseña incorrectos.' };
+    const resolved = await resolveLoginEmail(identifier);
+    if (resolved.error) return { ok: false, error: resolved.error };
+    if (!resolved.email) return { ok: false, error: 'Usuario/correo o contraseña incorrectos.' };
+    const { data, error } = await supabase.auth.signInWithPassword({ email: resolved.email, password });
+    if (error || !data.user) return { ok: false, error: 'Usuario/correo o contraseña incorrectos.' };
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: 'Tu cuenta existe, pero no se pudo cargar el perfil.' };
     emitAuth();
@@ -77,9 +110,10 @@ export async function login(email: string, password: string): Promise<AuthResult
   }
 
   const db = getDb();
-  const user = db.users.find((u) => (u.email || '').toLowerCase() === ident);
+  const ident = identifier.trim().toLowerCase().replace(/^@/, '');
+  const user = db.users.find((u) => (u.email || '').toLowerCase() === ident || (u.handle || '').toLowerCase() === ident);
   if (!user || (user.password && user.password !== password)) {
-    return { ok: false, error: 'Correo o contraseña incorrectos.' };
+    return { ok: false, error: 'Usuario/correo o contraseña incorrectos.' };
   }
   setSessionUserId(user.id);
   emitAuth();
