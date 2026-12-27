@@ -14,11 +14,13 @@ import SettingsPage from '@/modules/settings/SettingsPage';
 import BookmarksPage from '@/modules/feed/BookmarksPage';
 import PostDetailPage from '@/modules/posts/PostDetailPage';
 import MysicPage from '@/modules/mysic/MysicPage';
+import { RealtimeBridge } from '@/components/RealtimeBridge';
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <RealtimeBridge />
         <Routes>
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
@@ -46,4 +48,5 @@ export default function App() {
     </AuthProvider>
   );
 }
+
 
