@@ -164,12 +164,12 @@ export function MobileNav() {
     { to: user ? `/profile/${user.handle}` : '/login', icon: UserIcon, badge: 0 },
   ];
   return (
-    <nav className="mobile-nav" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, minHeight: 68, background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid var(--border)', alignItems: 'center', justifyContent: 'space-around', gap: 2, zIndex: 50, padding: '8px 6px calc(8px + env(safe-area-inset-bottom, 0px))' }}>
+    <nav className="mobile-nav" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, minHeight: 68, background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', alignItems: 'center', gap: 2, zIndex: 50, padding: '8px 6px calc(8px + env(safe-area-inset-bottom, 0px))' }}>
       {items.map((item) => {
         const Icon = item.icon;
         const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
         return (
-          <NavLink key={item.to} to={item.to} aria-label={item.to} style={{ color: active ? 'var(--text)' : 'var(--text-muted)', padding: 8, position: 'relative', display: 'grid', placeItems: 'center', borderRadius: 12, minWidth: 40, minHeight: 44, flex: '1 1 0', maxWidth: 72 }}>
+          <NavLink key={item.to} to={item.to} aria-label={item.to} style={{ color: active ? 'var(--text)' : 'var(--text-muted)', padding: 8, position: 'relative', display: 'grid', placeItems: 'center', borderRadius: 12, minWidth: 0, minHeight: 44, width: '100%' }}>
             <Icon size={24} />
             {item.badge > 0 && <span style={{ position: 'absolute', top: 4, right: 2, minWidth: 16, height: 16, borderRadius: 999, background: 'var(--text)', color: 'var(--bg)', fontSize: 9, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{item.badge > 9 ? '9+' : item.badge}</span>}
           </NavLink>
@@ -178,5 +178,6 @@ export function MobileNav() {
     </nav>
   );
 }
+
 
 
