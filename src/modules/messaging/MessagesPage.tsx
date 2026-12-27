@@ -12,7 +12,7 @@ type ConvRow = { conv: Conversation; other: User | null; last: Message | null; u
 
 export default function MessagesPage() {
   const { user } = useAuth();
-  useRefresh();
+  const refreshTick = useRefresh();
   const { conversationId } = useParams();
   const navigate = useNavigate();
   const [rows, setRows] = useState<ConvRow[]>([]);
@@ -184,3 +184,4 @@ export default function MessagesPage() {
     </div>
   );
 }
+

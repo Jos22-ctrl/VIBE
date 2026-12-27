@@ -13,7 +13,7 @@ import type { Post, User } from '@/types';
 export default function ProfilePage() {
   const { handle } = useParams();
   const { user: me, refresh } = useAuth();
-  useRefresh();
+  const refreshTick = useRefresh();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [counts, setCounts] = useState({ followers: 0, following: 0 });
@@ -147,4 +147,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
 

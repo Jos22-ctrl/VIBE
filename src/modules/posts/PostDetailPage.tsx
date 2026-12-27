@@ -12,7 +12,7 @@ import type { Comment, Post, User } from '@/types';
 export default function PostDetailPage() {
   const { postId } = useParams();
   const { user } = useAuth();
-  useRefresh();
+  const refreshTick = useRefresh();
   const [post, setPost] = useState<Post | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [authors, setAuthors] = useState<Record<string, User>>({});
@@ -39,7 +39,7 @@ export default function PostDetailPage() {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { void load(); }, [postId]);
+  useEffect(() => { void load(); }, [postId, refreshTick]);
 
   if (loading) return <div style={{ padding: 20 }}><div className="skeleton" style={{ height: 120 }} /></div>;
   if (error) return <div style={{ padding: 24, color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{error}</span></div>;
@@ -105,3 +105,4 @@ export default function PostDetailPage() {
     </div>
   );
 }
+

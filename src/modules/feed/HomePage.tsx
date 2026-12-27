@@ -9,7 +9,7 @@ import type { Post } from '@/types';
 
 export default function HomePage() {
   const { user } = useAuth();
-  useRefresh();
+  const refreshTick = useRefresh();
   const [tab, setTab] = useState<'foryou' | 'following'>('foryou');
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ export default function HomePage() {
       finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
-  }, [tab, user?.id]);
+  }, [tab, user?.id, refreshTick]);
 
   const visible = useMemo(() => posts.filter((p) => !p.replyToPostId), [posts]);
 
@@ -68,5 +68,6 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
