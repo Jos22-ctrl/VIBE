@@ -1,17 +1,3 @@
-<div align="center">
-
-# VIBE 🇬🇹
-
-### La red social hecha en Guatemala
-
-**Hecho con 💙 en Guatemala, corazón del Mundo Maya**
-
-</div>
-
----
-
-## Sobre VIBE
-
 VIBE es una red social web creada por **X21 Group**: un espacio para publicar, conversar y conectar, con identidad propia y orgullo chapín.
 
 ## Funciones
@@ -28,7 +14,7 @@ En desarrollo. La conexión completa con Supabase sigue en progreso y hay correc
 
 ## Tecnologías
 
-React · TypeScript · Vite · Tailwind CSS · Supabase
+React • TypeScript • Vite • Tailwind CSS • Supabase
 
 ## Instalación
 
@@ -61,7 +47,11 @@ VITE_SUPABASE_ANON_KEY=TU_ANON_KEY
 | **Desarrollo** | X21 Group |
 | **Con el apoyo de** | OpenCode |
 | **Revisión de seguridad y README** | Claude, de Anthropic |
-| **Origen** | Guatemala 🇬🇹 |
+| **Origen** | Guatemala |
+
+## Licencia
+
+Este proyecto está bajo la licencia [MIT](./LICENSE). © 2026 X21.
 
 ---
 

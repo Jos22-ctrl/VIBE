@@ -13,7 +13,6 @@ export function GuatemalaFlag({ width = 20, height = 14 }: { width?: number; hei
       <rect width="30" height="18" fill="#fff"/>
       <rect x="0" y="0" width="10" height="18" fill="#7EC8E3"/>
       <rect x="20" y="0" width="10" height="18" fill="#7EC8E3"/>
-      {/* simple quetzal emblem */}
       <circle cx="15" cy="9" r="2.3" fill="none" stroke="#7A9A5A" strokeWidth="0.6"/>
       <path d="M15 6.8 C15.8 7.6 16.4 8.6 16.2 9.8 C16 11 15.4 11.6 15 12.2 C14.6 11.6 14 11 13.8 9.8 C13.6 8.6 14.2 7.6 15 6.8Z" fill="#6FA35A"/>
       <path d="M13.2 10.8 L15 9.6 L16.8 10.8" stroke="#8B6A3D" strokeWidth="0.5" fill="none"/>
@@ -29,17 +28,16 @@ export function HeartIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-export function MadeInGuatemala({ className, style }: { className?: string; style?: React.CSSProperties }) {
+export function MadeInGuatemala({ className, style, showGroup = false }: { className?: string; style?: React.CSSProperties; showGroup?: boolean }) {
   return (
-    <div className={className} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.6, flexWrap: 'wrap', ...style }}>
+    <div className={className} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'inherit', fontSize: 13, lineHeight: 1.6, flexWrap: 'wrap', ...style }}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
         <span>Hecho con</span>
         <HeartIcon size={14} />
         <span>en Guatemala</span>
         <GuatemalaFlag width={20} height={14} />
       </span>
-      <span style={{ color: 'var(--text-faint)' }}>·</span>
-      <span>X21 Group</span>
+      {showGroup && <><span style={{ opacity: 0.7 }}>·</span><span>X21 Group</span></>}
     </div>
   );
 }

@@ -29,8 +29,8 @@ export default function RegisterPage() {
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 28 }}>
-        <h2 style={{ margin: 0, fontSize: 32, fontWeight: 800, letterSpacing: '-0.02em' }}>Crea tu cuenta</h2>
-        <p style={{ marginTop: 10, color: 'var(--text-muted)', lineHeight: 1.6 }}>Únete a VIBE y forma parte de la conversación.</p>
+        <h2 style={{ margin: 0, fontSize: 32, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Crea tu cuenta</h2>
+        <p style={{ marginTop: 10, color: '#C2D0E3', lineHeight: 1.6 }}>Únete a VIBE y forma parte de la conversación.</p>
       </div>
 
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -39,31 +39,31 @@ export default function RegisterPage() {
         </Field>
         <Field label="Nombre de usuario">
           <div style={{ position: 'relative' }}>
-            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)', fontSize: 14 }}>@</span>
+            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#8A98AD', fontSize: 14 }}>@</span>
             <input className="vibe-input" value={form.handle} onChange={set('handle')} placeholder="usuario" style={{ paddingLeft: 30 }} />
           </div>
         </Field>
         <Field label="Correo electrónico">
-          <input className="vibe-input" type="email" value={form.email} onChange={set('email')} placeholder="tu@correo.com (Gmail, Proton, etc.)" autoComplete="email" />
+          <input className="vibe-input" type="email" value={form.email} onChange={set('email')} placeholder="tu@correo.com" autoComplete="email" />
         </Field>
         <Field label="Contraseña">
           <div style={{ position: 'relative' }}>
             <input className="vibe-input" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} placeholder="Mínimo 6 caracteres" autoComplete="new-password" style={{ paddingRight: 44 }} />
-            <button type="button" onClick={() => setShow((v) => !v)} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}>
+            <button type="button" onClick={() => setShow((v) => !v)} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#B8C7DD', cursor: 'pointer', padding: 4 }}>
               {show ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </Field>
 
-        {error && <div style={{ color: 'var(--text)', fontSize: 14, background: 'var(--bg-elev-2)', border: '1px solid var(--border)', padding: '10px 12px', borderRadius: 10, display:'flex', gap:8, alignItems:'flex-start' }}><AlertCircle size={16} style={{marginTop:2, flexShrink:0}}/><span>{error}</span></div>}
+        {error && <div style={{ color: '#F3F7FF', fontSize: 14, background: '#182233', border: '1px solid #344966', padding: '10px 12px', borderRadius: 10, display:'flex', gap:8, alignItems:'flex-start' }}><AlertCircle size={16} style={{marginTop:2, flexShrink:0}}/><span>{error}</span></div>}
 
         <button type="submit" disabled={loading} className="vibe-btn vibe-btn-primary" style={{ width: '100%', marginTop: 6, minHeight: 44 }}>
           {loading ? 'Creando cuenta...' : 'Crear cuenta'}
         </button>
       </form>
 
-      <p style={{ marginTop: 18, fontSize: 14, color: 'var(--text-muted)' }}>
-        ¿Ya tienes cuenta? <Link to="/login" style={{ color: 'var(--text)', textDecoration:'underline' }}>Inicia sesión</Link>
+      <p style={{ marginTop: 18, fontSize: 14, color: '#C2D0E3' }}>
+        ¿Ya tienes cuenta? <Link to="/login" style={{ color: '#8FB0FF', textDecoration:'underline' }}>Inicia sesión</Link>
       </p>
     </div>
   );
@@ -72,7 +72,7 @@ export default function RegisterPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', marginBottom: 6 }}>{label}</label>
+      <label style={{ display: 'block', fontSize: 13, color: '#D7E2F2', marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );

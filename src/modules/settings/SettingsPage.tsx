@@ -4,11 +4,12 @@ import { emitRefresh } from '@/hooks/useAppData';
 import { updateProfile } from '@/services/users';
 import { logout } from '@/services/auth';
 import { useNavigate } from 'react-router-dom';
-import { Shield, User, Bell, Palette, Lock, SlidersHorizontal, Save, AlertCircle } from 'lucide-react';
+import { Shield, User, Bell, Palette, Lock, SlidersHorizontal, Save, AlertCircle, LifeBuoy } from 'lucide-react';
 import type { UserSettings } from '@/types';
 import { MadeInGuatemala } from '@/components/Brand';
+import { SupportSection } from './SupportSection';
 
-type Tab = 'account' | 'profile' | 'privacy' | 'security' | 'notifications' | 'appearance' | 'content';
+type Tab = 'account' | 'profile' | 'privacy' | 'security' | 'notifications' | 'appearance' | 'content' | 'support';
 
 const tabs: { key: Tab; label: string; icon: any }[] = [
   { key: 'account', label: 'Cuenta', icon: User },
@@ -18,6 +19,7 @@ const tabs: { key: Tab; label: string; icon: any }[] = [
   { key: 'notifications', label: 'Notificaciones', icon: Bell },
   { key: 'appearance', label: 'Apariencia', icon: Palette },
   { key: 'content', label: 'Preferencias', icon: SlidersHorizontal },
+  { key: 'support', label: 'Soporte y Recomendaciones', icon: LifeBuoy },
 ];
 
 export default function SettingsPage() {
@@ -139,6 +141,10 @@ export default function SettingsPage() {
 
           {tab === 'content' && <Section title="Preferencias de contenido" desc="Ajustes básicos de contenido.">
             <ToggleRow label="Filtro de contenido sensible" desc="Oculta contenido marcado como sensible cuando esté disponible." checked={settings.content.sensitiveFilter} onChange={(v) => void patchSettings({ content: { ...settings.content, sensitiveFilter: v } })} />
+          </Section>}
+
+          {tab === 'support' && <Section title="Soporte y Recomendaciones" desc="Reporta un problema o envía una recomendación. Te responderemos cuando podamos.">
+            <SupportSection />
           </Section>}
 
           <div style={{ marginTop: 28, paddingTop: 16, borderTop: '1px solid var(--border-soft)' }}>
