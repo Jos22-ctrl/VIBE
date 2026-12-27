@@ -49,8 +49,8 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
 
   useEffect(() => { void load(); }, [post.id, post.authorId, post.quoteOfPostId, post.replyToPostId, user?.id]);
 
-  if (err && !author) return <div style={{ padding: 16, borderBottom: '1px solid var(--border)', color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{err}</span></div>;
-  if (!author) return <div style={{ padding: 16, borderBottom: '1px solid var(--border)' }}><div className="skeleton" style={{ height: 60 }} /></div>;
+  if (err && !author) return <div style={{ padding: 16, borderBottom: '1px solid var(--border-soft)', color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{err}</span></div>;
+  if (!author) return <div style={{ padding: 16, borderBottom: '1px solid var(--border-soft)' }}><div className="skeleton" style={{ height: 60 }} /></div>;
   const isOwner = user?.id === author.id;
 
   const wrap = (name: string, fn: () => Promise<void>) => async (e: React.MouseEvent) => {
@@ -147,3 +147,5 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
     </article>
   );
 }
+
+

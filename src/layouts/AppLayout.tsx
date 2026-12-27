@@ -58,8 +58,12 @@ export function AuthLayout() {
       </div>
       <div className="auth-form-pane" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) 20px' }}>
         <div style={{ width: '100%', maxWidth: 460 }}>
-          <div className="auth-card vibe-card">
+                    <div className="auth-card vibe-card">
             <Outlet />
+          </div>
+          <div style={{ marginTop: 14, color: '#B8C7DD', fontSize: 13, lineHeight: 1.7, textAlign: 'center' }}>
+            <div>Te responderemos cuando podamos.</div>
+            <div>Soporte: <a href="mailto:soporte.vibex21@gmail.com" style={{ color: '#8FB0FF', textDecoration: 'underline' }}>soporte.vibex21@gmail.com</a></div>
           </div>
           <div className="auth-mobile-footer" style={{ marginTop: 18, color: '#B8C7DD', fontSize: 13, lineHeight: 1.8, textAlign: 'center' }}>
             <div style={{ marginBottom: 8 }}>© 2026 X21 · Licencia MIT</div>
@@ -88,3 +92,8 @@ export function AuthLayout() {
     </div>
   );
 }
+
+
+
+
+

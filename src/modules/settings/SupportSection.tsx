@@ -16,7 +16,7 @@ import {
   type SupportTicketType,
 } from "@/services/support";
 
-const SUPPORT_EMAIL = "soporte@vibra.app";
+const SUPPORT_EMAIL = "soporte.vibex21@gmail.com";
 
 function fmtDate(iso?: string) {
   if (!iso) return "";
@@ -334,3 +334,4 @@ export function SupportSection() {
     </div>
   );
 }
+
