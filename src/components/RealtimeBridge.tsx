@@ -7,31 +7,27 @@ export function RealtimeBridge() {
     if (!hasSupabase()) return;
     const sb = requireSupabase();
 
+    let t: number | null = null;
+    const schedule = () => {
+      if (t) window.clearTimeout(t);
+      t = window.setTimeout(() => { t = null; emitRefresh(); }, 400);
+    };
+
     const ch = sb
       .channel('vibe-live-feed')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'likes' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'reposts' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookmarks' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'follows' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => emitRefresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => emitRefresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'likes' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reposts' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookmarks' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'follows' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, schedule)
       .subscribe();
 
-    const onFocus = () => emitRefresh();
-    const onVis = () => { if (document.visibilityState === 'visible') emitRefresh(); };
-    window.addEventListener('focus', onFocus);
-    document.addEventListener('visibilitychange', onVis);
-
-    // lightweight fallback polling in case realtime is not enabled on a table
-    const t = window.setInterval(() => { if (document.visibilityState === 'visible') emitRefresh(); }, 15000);
-
     return () => {
-      window.removeEventListener('focus', onFocus);
-      document.removeEventListener('visibilitychange', onVis);
-      window.clearInterval(t);
+      if (t) window.clearTimeout(t);
       try { sb.removeChannel(ch); } catch { /* noop */ }
     };
   }, []);

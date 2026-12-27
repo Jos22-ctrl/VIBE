@@ -24,6 +24,7 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: '', bio: '', location: '', website: '' });
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = useRef(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const avatarRef = useRef<HTMLInputElement>(null);
@@ -31,7 +32,9 @@ export default function ProfilePage() {
 
   const load = async () => {
     if (!handle) return;
-    setLoading(true); setError('');
+    const silent = hasLoadedRef.current;
+    if (!silent) setLoading(true);
+    setError('');
     try {
       const u = await getUserByHandle(handle);
       setUser(u);
@@ -39,11 +42,11 @@ export default function ProfilePage() {
         const [c, allPosts, isF] = await Promise.all([followCounts(u.id), listPosts(), (me ? isFollowing(me.id, u.id) : Promise.resolve(false))]);
         setCounts(c); setPosts(allPosts.filter((p) => p.authorId === u.id)); setFollowing(isF);
       }
-    } catch (e: any) { setError(e?.message || 'No se pudo cargar el perfil.'); }
-    finally { setLoading(false); }
+    } catch (e: any) { if (!silent) setError(e?.message || 'No se pudo cargar el perfil.'); }
+    finally { setLoading(false); hasLoadedRef.current = true; }
   };
 
-  useEffect(() => { void load(); }, [handle, me?.id]);
+  useEffect(() => { void load(); }, [handle, me?.id, refreshTick]);
 
   const isMe = me?.id === user?.id;
   const visiblePosts = posts.filter((p) => {
@@ -147,5 +150,6 @@ export default function ProfilePage() {
     </div>
   );
 }
+
 
 

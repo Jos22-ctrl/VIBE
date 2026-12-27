@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
 import { emitRefresh, useRefresh } from '@/hooks/useAppData';
@@ -21,10 +21,13 @@ export default function PostDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const hasLoadedRef = useRef(false);
 
   const load = async () => {
     if (!postId) return;
-    setLoading(true); setError('');
+    const silent = hasLoadedRef.current;
+    if (!silent) setLoading(true);
+    setError('');
     try {
       const p = await getPost(postId);
       setPost(p);
@@ -35,8 +38,8 @@ export default function PostDetailPage() {
         for (const cm of c) { if (!map[cm.authorId]) { const u = await getUserById(cm.authorId); if (u) map[cm.authorId] = u; } }
         setAuthors(map);
       }
-    } catch (e: any) { setError(e?.message || 'No se pudo cargar la publicación.'); }
-    finally { setLoading(false); }
+    } catch (e: any) { if (!silent) setError(e?.message || 'No se pudo cargar la publicación.'); }
+    finally { setLoading(false); hasLoadedRef.current = true; }
   };
 
   useEffect(() => { void load(); }, [postId, refreshTick]);
@@ -105,4 +108,3 @@ export default function PostDetailPage() {
     </div>
   );
 }
-

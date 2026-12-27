@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Composer } from '@/components/Composer';
 import { PostCard } from '@/components/PostCard';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,14 +14,22 @@ export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      setLoading(true); setError('');
-      try { const all = await listPosts(); if (alive) setPosts(all); }
-      catch (e: any) { if (alive) setError(e?.message || 'No se pudieron cargar publicaciones.'); }
-      finally { if (alive) setLoading(false); }
+      const silent = hasLoadedRef.current;
+      if (!silent) setLoading(true);
+      setError('');
+      try {
+        const all = await listPosts();
+        if (alive) setPosts(all);
+      } catch (e: any) {
+        if (alive && !silent) setError(e?.message || 'No se pudieron cargar publicaciones.');
+      } finally {
+        if (alive) { setLoading(false); hasLoadedRef.current = true; }
+      }
     })();
     return () => { alive = false; };
   }, [tab, user?.id, refreshTick]);
@@ -68,6 +76,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-
-
