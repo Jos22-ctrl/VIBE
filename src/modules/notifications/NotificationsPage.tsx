@@ -5,6 +5,7 @@ import { emitRefresh } from '@/hooks/useAppData';
 import { listNotifications, markAllNotificationsRead, markNotificationRead, subscribeToNotifications } from '@/services/notifications';
 import { getUserById, approveFollowRequest, rejectFollowRequest } from '@/services/users';
 import { timeAgo } from '@/lib/utils';
+import { isNotificationEnabled } from '@/lib/notificationPrefs';
 import { useEffect, useState } from 'react';
 import type { Notification, User } from '@/types';
 
@@ -21,7 +22,7 @@ function iconFor(type: string) {
 }
 
 export default function NotificationsPage() {
-  const { user } = useAuth();
+  const { user, settings } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [actors, setActors] = useState<Record<string, User>>({});
   const [loading, setLoading] = useState(true);
@@ -46,6 +47,8 @@ export default function NotificationsPage() {
 
   if (!user) return null;
 
+  const visibleNotifications = notifications.filter((n) => isNotificationEnabled(n.type, settings));
+
   const act = async (id: string, fn: () => Promise<void>) => {
     setBusy(id); setError('');
     try { await fn(); await load(); emitRefresh(); }
@@ -60,17 +63,17 @@ export default function NotificationsPage() {
           <h1 className="page-title" style={{ margin: 0 }}>Notificaciones</h1>
           <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: 14 }}>Lo que está pasando en tu cuenta.</p>
         </div>
-        {notifications.some((n) => !n.read) && <button className="vibe-btn vibe-btn-ghost" style={{ padding: '9px 14px' }} onClick={async () => { try { await markAllNotificationsRead(user.id); await load(); emitRefresh(); } catch(e:any){ setError(e?.message||'Error'); } }}><CheckCheck size={16} /> Marcar todo leído</button>}
+        {visibleNotifications.some((n) => !n.read) && <button className="vibe-btn vibe-btn-ghost" style={{ padding: '9px 14px' }} onClick={async () => { try { await markAllNotificationsRead(user.id); await load(); emitRefresh(); } catch(e:any){ setError(e?.message||'Error'); } }}><CheckCheck size={16} /> Marcar todo leído</button>}
       </header>
 
       {error && <div style={{ padding: 20, color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{error}</span></div>}
-      {loading ? <div style={{ padding: 20, display:'grid', gap:10 }}>{[1,2,3].map(i=><div key={i} className="skeleton" style={{height:64}}/>)}</div> : notifications.length === 0 ? (
+      {loading ? <div style={{ padding: 20, display:'grid', gap:10 }}>{[1,2,3].map(i=><div key={i} className="skeleton" style={{height:64}}/>)}</div> : visibleNotifications.length === 0 ? (
         <div className="empty-state">
           <div style={{ width: 64, height: 64, borderRadius: 20, background: 'var(--bg-elev-2)', border:'1px solid var(--border)', display: 'grid', placeItems: 'center', margin: '0 auto 16px auto' }}><Bell size={28} /></div>
           <h3>Sin notificaciones</h3>
           <p>Cuando alguien interactúe contigo, lo verás aquí.</p>
         </div>
-      ) : notifications.map((n) => {
+      ) : visibleNotifications.map((n) => {
         const actor = n.actorId ? actors[n.actorId] : null;
         const targetLink = n.postId ? `/post/${n.postId}` : n.conversationId ? `/messages/${n.conversationId}` : (actor ? `/profile/${actor.handle}` : '#');
         const isFollowRequest = n.type === 'follow' && n.message.includes('solicitó seguirte');

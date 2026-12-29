@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { listNotifications } from '@/services/notifications';
 import { listConversations, getConversationMessages } from '@/services/messaging';
 import { useEffect, useState } from 'react';
+import { isNotificationEnabled } from '@/lib/notificationPrefs';
 
 const navItems = [
   { to: '/', label: 'Inicio', icon: Home },
@@ -15,7 +16,7 @@ const navItems = [
 ];
 
 export function Sidebar() {
-  const { user, logout } = useAuth();
+  const { user, settings, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [unreadNotifs, setUnreadNotifs] = useState(0);
@@ -29,7 +30,7 @@ export function Sidebar() {
     if (!user) { setUnreadNotifs(0); setUnreadMsgs(0); return; }
     try {
       const [notifs, convs] = await Promise.all([listNotifications(user.id), listConversations(user.id)]);
-      setUnreadNotifs(notifs.filter((n) => !n.read).length);
+      setUnreadNotifs(notifs.filter((n) => !n.read && isNotificationEnabled(n.type, settings)).length);
       let msgCount = 0;
       for (const c of convs.slice(0, 20)) {
         const msgs = await getConversationMessages(c.id);
@@ -39,7 +40,7 @@ export function Sidebar() {
     } catch { /* ignore badge errors */ }
   };
 
-  useEffect(() => { void loadBadges(); }, [user?.id]);
+  useEffect(() => { void loadBadges(); }, [user?.id, settings]);
   useEffect(() => {
     const h = () => { void loadBadges(); };
     window.addEventListener('vibe:refresh', h);
@@ -137,7 +138,7 @@ export function Sidebar() {
 }
 
 export function MobileNav() {
-  const { user } = useAuth();
+  const { user, settings } = useAuth();
   const location = useLocation();
   const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [unreadMsgs, setUnreadMsgs] = useState(0);
@@ -146,7 +147,7 @@ export function MobileNav() {
       if (!user) return;
       try {
         const [notifs, convs] = await Promise.all([listNotifications(user.id), listConversations(user.id)]);
-        setUnreadNotifs(notifs.filter((n) => !n.read).length);
+        setUnreadNotifs(notifs.filter((n) => !n.read && isNotificationEnabled(n.type, settings)).length);
         let msgCount = 0; for (const c of convs.slice(0, 15)) { const msgs = await getConversationMessages(c.id); msgCount += msgs.filter((m)=>m.senderId!==user.id && !m.readBy.includes(user.id)).length; }
         setUnreadMsgs(msgCount);
       } catch {}
@@ -155,7 +156,7 @@ export function MobileNav() {
     const h = () => { void load(); };
     window.addEventListener('vibe:refresh', h); window.addEventListener('vibe:messages-updated', h);
     return () => { window.removeEventListener('vibe:refresh', h); window.removeEventListener('vibe:messages-updated', h); };
-  }, [user?.id]);
+  }, [user?.id, settings]);
   const items = [
     { to: '/', icon: Home, badge: 0 },
     { to: '/explore', icon: Compass, badge: 0 },

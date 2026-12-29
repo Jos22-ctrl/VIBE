@@ -17,6 +17,7 @@ function rowToPost(r: any): Post {
     quoteOfPostId: r.quote_of_post_id ?? null,
     repostOfPostId: r.repost_of_post_id ?? null,
     visibility: r.visibility || 'public',
+    isSensitive: !!r.is_sensitive,
   };
 }
 function rowToComment(r: any): Comment {
@@ -26,7 +27,7 @@ function rowToComment(r: any): Comment {
 export async function listPosts(): Promise<Post[]> {
   if (!hasSupabase()) return getDb().posts.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const sb = requireSupabase();
-  const { data, error } = await sb.from('posts').select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility').order('created_at', { ascending: false }).limit(200);
+  const { data, error } = await sb.from('posts').select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility,is_sensitive').order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return (data || []).map(rowToPost);
 }
@@ -34,7 +35,7 @@ export async function listPosts(): Promise<Post[]> {
 export async function getPost(id: string): Promise<Post | null> {
   if (!hasSupabase()) return getDb().posts.find((p) => p.id === id) ?? null;
   const sb = requireSupabase();
-  const { data, error } = await sb.from('posts').select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility').eq('id', id).maybeSingle();
+  const { data, error } = await sb.from('posts').select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility,is_sensitive').eq('id', id).maybeSingle();
   if (error) throw error;
   return data ? rowToPost(data) : null;
 }
@@ -132,18 +133,18 @@ export async function uploadPostMedia(files: File[], userId: string): Promise<Me
   return out;
 }
 
-export async function createPost(authorId: string, content: string, media: Media[] = [], extra?: Partial<Pick<Post, 'replyToPostId' | 'quoteOfPostId' | 'repostOfPostId' | 'visibility'>>) {
+export async function createPost(authorId: string, content: string, media: Media[] = [], extra?: Partial<Pick<Post, 'replyToPostId' | 'quoteOfPostId' | 'repostOfPostId' | 'visibility' | 'isSensitive'>>) {
   const clean = content.trim();
   if (!clean && media.length === 0) throw new Error('La publicación está vacía.');
   if (!hasSupabase()) {
-    const post: Post = { id: uid('p'), authorId, content: clean, createdAt: nowIso(), media, visibility: extra?.visibility || 'public', replyToPostId: extra?.replyToPostId ?? null, quoteOfPostId: extra?.quoteOfPostId ?? null, repostOfPostId: extra?.repostOfPostId ?? null };
+    const post: Post = { id: uid('p'), authorId, content: clean, createdAt: nowIso(), media, visibility: extra?.visibility || 'public', replyToPostId: extra?.replyToPostId ?? null, quoteOfPostId: extra?.quoteOfPostId ?? null, repostOfPostId: extra?.repostOfPostId ?? null, isSensitive: !!extra?.isSensitive };
     updateDb((d) => { d.posts.unshift(post); });
     emitRefresh();
     return post;
   }
   const sb = requireSupabase();
-  const payload = { author_id: authorId, content: clean, media, reply_to_post_id: extra?.replyToPostId ?? null, quote_of_post_id: extra?.quoteOfPostId ?? null, repost_of_post_id: extra?.repostOfPostId ?? null, visibility: extra?.visibility || 'public' };
-  const { data, error } = await sb.from('posts').insert(payload).select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility').single();
+  const payload = { author_id: authorId, content: clean, media, reply_to_post_id: extra?.replyToPostId ?? null, quote_of_post_id: extra?.quoteOfPostId ?? null, repost_of_post_id: extra?.repostOfPostId ?? null, visibility: extra?.visibility || 'public', is_sensitive: !!extra?.isSensitive };
+  const { data, error } = await sb.from('posts').insert(payload).select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility,is_sensitive').single();
   if (error) throw error;
   emitRefresh();
   return rowToPost(data);
@@ -222,7 +223,7 @@ export async function listBookmarkedPosts(userId: string): Promise<Post[]> {
   if (error) throw error;
   const ids = (bms || []).map((b: any) => b.post_id);
   if (ids.length === 0) return [];
-  const { data: posts, error: pErr } = await sb.from('posts').select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility').in('id', ids);
+  const { data: posts, error: pErr } = await sb.from('posts').select('id,author_id,content,created_at,edited_at,media,reply_to_post_id,quote_of_post_id,repost_of_post_id,visibility,is_sensitive').in('id', ids);
   if (pErr) throw pErr;
   const map = new Map((posts || []).map((p: any) => [p.id, rowToPost(p)]));
   return ids.map((id) => map.get(id)).filter(Boolean) as Post[];

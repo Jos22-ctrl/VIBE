@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { User, UserSettings } from '@/types';
 import { getCurrentUser, login as loginSvc, logout as logoutSvc, register as registerSvc, type AuthResult } from '@/services/auth';
-import { getSettings, updateSettings as updateSettingsSvc } from '@/services/settings';
+import { getSettings, updateSettings as updateSettingsSvc, confirmAdultContent as confirmAdultContentSvc } from '@/services/settings';
 
 type AuthCtx = {
   user: User | null;
@@ -12,6 +12,7 @@ type AuthCtx = {
   register: (data: { name: string; handle: string; email: string; password: string }) => Promise<AuthResult>;
   logout: () => Promise<void>;
   updateSettings: (patch: Partial<UserSettings>) => Promise<void>;
+  confirmAdultContent: () => Promise<void>;
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -36,6 +37,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
+  // Apply appearance settings globally (dark/light theme + font size).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings?.appearance?.theme) root.dataset.theme = settings.appearance.theme;
+    if (settings?.appearance?.fontSize) root.dataset.fontSize = settings.appearance.fontSize;
+  }, [settings?.appearance?.theme, settings?.appearance?.fontSize]);
+
   useEffect(() => {
     const h = () => { void refresh(); };
     window.addEventListener('vibe:auth-changed', h);
@@ -58,8 +66,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const next = await updateSettingsSvc(user.id, patch);
     setSettings(next);
   };
+  const confirmAdultContent = async () => {
+    if (!user) return;
+    const next = await confirmAdultContentSvc(user.id);
+    setSettings(next);
+  };
 
-  return <Ctx.Provider value={{ user, settings, loading, refresh, login, register, logout, updateSettings }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, settings, loading, refresh, login, register, logout, updateSettings, confirmAdultContent }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {

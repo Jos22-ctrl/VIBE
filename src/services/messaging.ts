@@ -4,6 +4,35 @@ import { emitRefresh } from '@/hooks/useAppData';
 import { hasSupabase, requireSupabase } from '@/lib/supabase';
 import { nowIso, uid } from '@/lib/utils';
 import { uploadMedia } from '@/lib/storage';
+import { getSettings } from '@/services/settings';
+import { isFollowing } from '@/services/users';
+
+// Respects the recipient's privacy preference ("Quién puede enviarte mensajes").
+export async function canUserMessage(recipientId: string, senderId: string): Promise<boolean> {
+  if (!recipientId || !senderId || recipientId === senderId) return true;
+  if (!hasSupabase()) {
+    const s = await getSettings(recipientId);
+    const pref = s.privacy.allowMessagesFrom;
+    if (pref === 'none') return false;
+    if (pref === 'following') return isFollowing(recipientId, senderId);
+    return true;
+  }
+  const sb = requireSupabase();
+  const { data, error } = await sb.rpc('can_send_message', { p_sender: senderId, p_recipient: recipientId });
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    const missing = error.code === 'PGRST202' || (m.includes('function') && m.includes('can_send_message') && m.includes('does not exist'));
+    if (!missing) throw error;
+    // Until supabase/settings_safety.sql is applied, enforce for own settings only.
+    const { data: auth } = await sb.auth.getUser();
+    if (auth.user?.id !== recipientId) return true;
+    const s = await getSettings(recipientId);
+    if (s.privacy.allowMessagesFrom === 'none') return false;
+    if (s.privacy.allowMessagesFrom === 'following') return isFollowing(recipientId, senderId);
+    return true;
+  }
+  return !!data;
+}
 
 function rowToConversation(r: any, participantIds: string[] = []): Conversation {
   return { id: r.id, participantIds, isBot: !!r.is_bot, createdAt: r.created_at, updatedAt: r.updated_at };
@@ -61,6 +90,7 @@ export async function getOtherParticipant(conversation: Conversation, userId: st
 }
 
 export async function getOrCreateConversation(userA: string, userB: string): Promise<Conversation> {
+  if (!(await canUserMessage(userB, userA))) throw new Error('Esta persona no permite mensajes en este momento.');
   if (!hasSupabase()) {
     const db = getDb();
     const existing = db.conversations.find((c) => c.participantIds.length === 2 && c.participantIds.includes(userA) && c.participantIds.includes(userB));
@@ -106,6 +136,14 @@ export async function getOrCreateConversation(userA: string, userB: string): Pro
 export async function sendMessage(conversationId: string, senderId: string, content: string, imageFileOrUrl?: File | string | null) {
   const clean = content.trim();
   if (!clean && !imageFileOrUrl) throw new Error('Mensaje vacío.');
+  const conv = await getConversation(conversationId);
+  if (conv) {
+    for (const recipientId of conv.participantIds) {
+      if (recipientId !== senderId && !(await canUserMessage(recipientId, senderId))) {
+        throw new Error('Esta persona no permite mensajes en este momento.');
+      }
+    }
+  }
   if (!hasSupabase()) {
     const msg: Message = { id: uid('m'), conversationId, senderId, content: clean || 'Imagen', createdAt: nowIso(), imageUrl: typeof imageFileOrUrl === 'string' ? imageFileOrUrl : undefined, readBy: [senderId] };
     updateDb((d) => { d.messages.push(msg); const c = d.conversations.find((x) => x.id === conversationId); if (c) c.updatedAt = msg.createdAt; });

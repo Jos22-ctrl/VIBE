@@ -23,6 +23,8 @@ function profileToUser(p: any): User {
     botBadge: p.bot_badge ?? p.botBadge ?? undefined,
     verified: !!p.verified,
     isPrivate: !!(p.is_private ?? p.isPrivate),
+    isAdult: !!(p.is_adult ?? p.isAdult),
+    underReview: !!(p.under_review ?? p.underReview),
   };
 }
 
@@ -52,7 +54,7 @@ export async function getCurrentUser(): Promise<User | null> {
   if (!authUser) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id,name,handle,bio,avatar,cover,location,website,joined_at,kind,bot_badge,verified,is_private')
+    .select('id,name,handle,bio,avatar,cover,location,website,joined_at,kind,bot_badge,verified,is_private,is_adult,under_review')
     .eq('id', authUser.id)
     .maybeSingle();
   if (error) {

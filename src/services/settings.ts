@@ -8,14 +8,25 @@ const defaultsFor = (userId: string): UserSettings => ({
   appearance: { theme: 'dark', accent: '#FFFFFF', fontSize: 'md' },
   notifications: { likes: true, comments: true, follows: true, reposts: true, mentions: true, messages: true },
   privacy: { privateProfile: false, allowMessagesFrom: 'everyone', showActivity: true },
-  content: { sensitiveFilter: true, mutedWords: [] },
+  content: { sensitiveFilter: true, mutedWords: [], isAdult: false, underReview: false },
 });
+
+function mergeSettings(userId: string, data: any): UserSettings {
+  const d = defaultsFor(userId);
+  return {
+    userId,
+    appearance: { ...d.appearance, ...(data?.appearance || {}) },
+    notifications: { ...d.notifications, ...(data?.notifications || {}) },
+    privacy: { ...d.privacy, ...(data?.privacy || {}) },
+    content: { ...d.content, ...(data?.content || {}) },
+  };
+}
 
 export async function getSettings(userId: string): Promise<UserSettings> {
   if (!hasSupabase()) {
     const db = getDb();
     const found = db.settings.find((s) => s.userId === userId);
-    if (found) return found;
+    if (found) return mergeSettings(userId, found);
     const d = defaultsFor(userId);
     updateDb((x) => { x.settings.push(d); });
     return d;
@@ -29,13 +40,7 @@ export async function getSettings(userId: string): Promise<UserSettings> {
     if (insErr) throw insErr;
     return d;
   }
-  return {
-    userId,
-    appearance: { ...defaultsFor(userId).appearance, ...(data.appearance || {}) },
-    notifications: { ...defaultsFor(userId).notifications, ...(data.notifications || {}) },
-    privacy: { ...defaultsFor(userId).privacy, ...(data.privacy || {}) },
-    content: { ...defaultsFor(userId).content, ...(data.content || {}) },
-  };
+  return mergeSettings(userId, data);
 }
 
 export async function updateSettings(userId: string, patch: Partial<UserSettings>): Promise<UserSettings> {
@@ -46,19 +51,29 @@ export async function updateSettings(userId: string, patch: Partial<UserSettings
       if (patch.appearance) s.appearance = { ...s.appearance, ...patch.appearance };
       if (patch.notifications) s.notifications = { ...s.notifications, ...patch.notifications };
       if (patch.privacy) s.privacy = { ...s.privacy, ...patch.privacy };
-      if (patch.content) s.content = { ...s.content, ...patch.content };
+      if (patch.content) {
+        const { isAdult: _a, underReview: _u, ...safeContent } = patch.content;
+        s.content = { ...s.content, ...safeContent };
+      }
       const u = d.users.find((x) => x.id === userId);
-      if (u && patch.privacy) u.isPrivate = !!s.privacy.privateProfile;
+      if (u) {
+        if (patch.privacy) u.isPrivate = !!s.privacy.privateProfile;
+        if (patch.content && (patch.content.isAdult || patch.content.underReview)) {
+          u.isAdult = !!s.content.isAdult;
+          u.underReview = !!s.content.underReview;
+        }
+      }
     });
     emitRefresh();
     return getSettings(userId);
   }
   const current = await getSettings(userId);
+  const { isAdult: _a, underReview: _u, ...safeContentPatch } = patch.content || {};
   const merged = {
     appearance: { ...current.appearance, ...(patch.appearance || {}) },
     notifications: { ...current.notifications, ...(patch.notifications || {}) },
     privacy: { ...current.privacy, ...(patch.privacy || {}) },
-    content: { ...current.content, ...(patch.content || {}) },
+    content: { ...current.content, ...safeContentPatch },
   };
   const sb = requireSupabase();
   const { error } = await sb.from('user_settings').upsert({ user_id: userId, ...merged }, { onConflict: 'user_id' });
@@ -68,4 +83,31 @@ export async function updateSettings(userId: string, patch: Partial<UserSettings
   }
   emitRefresh();
   return { userId, ...merged };
+}
+
+// Called only after the user explicitly confirms the +18 / under-review warning in Composer.
+export async function confirmAdultContent(userId: string): Promise<UserSettings> {
+  if (!hasSupabase()) {
+    updateDb((d) => {
+      let s = d.settings.find((x) => x.userId === userId);
+      if (!s) { s = defaultsFor(userId); d.settings.push(s); }
+      s.content = { ...s.content, isAdult: true, underReview: true };
+      const u = d.users.find((x) => x.id === userId);
+      if (u) { u.isAdult = true; u.underReview = true; }
+    });
+    emitRefresh();
+    return getSettings(userId);
+  }
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('confirm_sensitive_account');
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    const missing = error.code === 'PGRST202' || (m.includes('function') && m.includes('confirm_sensitive_account') && m.includes('does not exist'));
+    if (!missing) throw error;
+    // Fallback until supabase/settings_safety.sql is applied.
+    const current = await getSettings(userId);
+    return updateSettings(userId, { content: { ...current.content, isAdult: true, underReview: true } });
+  }
+  emitRefresh();
+  return getSettings(userId);
 }

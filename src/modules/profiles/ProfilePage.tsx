@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Calendar, MapPin, Link2, BadgeCheck, Bot, Mail, Camera, AlertCircle, Settings } from 'lucide-react';
+import { Calendar, MapPin, Link2, BadgeCheck, Bot, Mail, Camera, AlertCircle, Settings, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { emitRefresh, useRefresh } from '@/hooks/useAppData';
 import { getUserByHandle, followCounts, isFollowing, toggleFollow, updateProfile, uploadProfileImage } from '@/services/users';
@@ -12,7 +12,7 @@ import type { Post, User } from '@/types';
 
 export default function ProfilePage() {
   const { handle } = useParams();
-  const { user: me, refresh } = useAuth();
+  const { user: me, settings, refresh } = useAuth();
   const refreshTick = useRefresh();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
@@ -111,6 +111,7 @@ export default function ProfilePage() {
             <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>{user.name}</h2>
             {user.verified && <BadgeCheck size={20} color="var(--text-muted)" />}
             {user.kind === 'bot' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: 'var(--text)', background: 'var(--bg-elev-2)', padding: '4px 10px', borderRadius: 999, border: '1px solid var(--border)' }}><Bot size={13} /> {user.botBadge || 'Cuenta automatizada'}</span>}
+            {(user.isAdult || user.underReview) && <span className="adult-badge"><ShieldAlert size={12} /> +18 · Bajo vigilancia</span>}
           </div>
           <div style={{ color: 'var(--text-muted)', marginTop: 2 }}>@{user.handle}</div>
           {user.bio && <p style={{ margin: '14px 0 0 0', lineHeight: 1.7, fontSize: 15, whiteSpace: 'pre-wrap' }}>{user.bio}</p>}
@@ -123,6 +124,11 @@ export default function ProfilePage() {
             <span><strong style={{ color: 'var(--text)' }}>{counts.following}</strong> <span style={{ color: 'var(--text-muted)' }}>Siguiendo</span></span>
             <span><strong style={{ color: 'var(--text)' }}>{counts.followers}</strong> <span style={{ color: 'var(--text-muted)' }}>Seguidores</span></span>
           </div>
+          {(isMe ? settings?.privacy.showActivity !== false : !user.isPrivate) && (
+            <div style={{ marginTop: 12, fontSize: 13, color: 'var(--text-faint)' }}>
+              Actividad reciente · {posts.filter((p) => Date.now() - new Date(p.createdAt).getTime() < 7 * 86400000).length} publicaciones en los últimos 7 días
+            </div>
+          )}
         </div>
       </div>
 

@@ -9,7 +9,7 @@ import type { User } from '@/types';
 import { MadeInGuatemala } from '@/components/Brand';
 
 export function RightRail() {
-  const { user } = useAuth();
+  const { user, settings } = useAuth();
   const navigate = useNavigate();
   useRefresh();
   const [q, setQ] = useState('');
@@ -43,7 +43,7 @@ export function RightRail() {
         <input className="vibe-input vibe-input-icon" placeholder="Buscar usuarios o posts" value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
 
-      <div className="vibe-card" style={{ padding: 16, marginBottom: 16 }}>
+      {settings?.privacy.showActivity !== false && <div className="vibe-card" style={{ padding: 16, marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <TrendingUp size={18} color="var(--text-muted)" />
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Tendencias</h3>
@@ -59,7 +59,7 @@ export function RightRail() {
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       <div className="vibe-card" style={{ padding: 16, marginBottom: 16 }}>
         <h3 style={{ margin: '0 0 14px 0', fontSize: 18, fontWeight: 800 }}>A quién seguir</h3>

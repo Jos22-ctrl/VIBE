@@ -6,7 +6,7 @@ import { hasSupabase, requireSupabase } from '@/lib/supabase';
 import { uploadMedia } from '@/lib/storage';
 
 const SYDIA_ID = '00000000-0000-0000-0000-000000000001';
-const PROFILE_COLS = 'id,name,handle,bio,avatar,cover,location,website,joined_at,kind,bot_badge,verified,is_private';
+const PROFILE_COLS = 'id,name,handle,bio,avatar,cover,location,website,joined_at,kind,bot_badge,verified,is_private,is_adult,under_review';
 
 function profileRowToUser(p: any): User {
   return {
@@ -24,6 +24,8 @@ function profileRowToUser(p: any): User {
     botBadge: p.bot_badge ?? undefined,
     verified: !!p.verified,
     isPrivate: !!p.is_private,
+    isAdult: !!p.is_adult,
+    underReview: !!p.under_review,
   };
 }
 

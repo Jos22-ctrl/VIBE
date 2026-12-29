@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { BadgeCheck, Bot, Heart, MessageCircle, MoreHorizontal, Repeat2, Bookmark, Share, Trash2, Pencil, Quote, AlertCircle } from 'lucide-react';
+import { BadgeCheck, Bot, Heart, MessageCircle, MoreHorizontal, Repeat2, Bookmark, Share, Trash2, Pencil, Quote, AlertCircle, ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Post, User } from '@/types';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,7 +18,8 @@ function renderContent(text: string) {
 }
 
 export function PostCard({ post, showReplyContext = false, compact = false }: { post: Post; showReplyContext?: boolean; compact?: boolean }) {
-  const { user } = useAuth();
+  const { user, settings } = useAuth();
+  const [revealed, setRevealed] = useState(false);
   const navigate = useNavigate();
   const [author, setAuthor] = useState<User | null>(null);
   const [stats, setStats] = useState({ likes: 0, comments: 0, reposts: 0, bookmarks: 0, liked: false, reposted: false, bookmarked: false });
@@ -52,6 +53,8 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
   if (err && !author) return <div style={{ padding: 16, borderBottom: '1px solid var(--border-soft)', color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{err}</span></div>;
   if (!author) return <div style={{ padding: 16, borderBottom: '1px solid var(--border-soft)' }}><div className="skeleton" style={{ height: 60 }} /></div>;
   const isOwner = user?.id === author.id;
+  const sensitive = !!(post.isSensitive || author.isAdult || author.underReview);
+  const hidden = sensitive && !!settings?.content.sensitiveFilter && !revealed;
 
   const wrap = (name: string, fn: () => Promise<void>) => async (e: React.MouseEvent) => {
     e.stopPropagation(); if (!user) return; setBusy(name); setErr('');
@@ -81,6 +84,7 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
               <Link to={`/profile/${author.handle}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)' }}>{author.name}</Link>
               {author.verified && <BadgeCheck size={16} color="var(--text-muted)" />}
               {author.kind === 'bot' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: 'var(--text)', background: 'var(--bg-elev-2)', padding: '2px 8px', borderRadius: 999, border: '1px solid var(--border)' }}><Bot size={12} /> {author.botBadge || 'Bot'}</span>}
+              {sensitive && <span className="adult-badge">+18</span>}
               <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>@{author.handle}</span>
               <span style={{ color: 'var(--text-faint)', fontSize: 14 }}>· {timeAgo(post.createdAt)}</span>
               {post.editedAt && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>(editado)</span>}
@@ -98,7 +102,14 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
             )}
           </div>
 
-          {editing ? (
+          {hidden && (
+            <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10, padding: '14px 16px', borderRadius: 14, border: '1px solid var(--border)', background: 'var(--bg-elev)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: 'var(--text-muted)' }}><ShieldAlert size={18} /><span>Contenido sensible (+18) oculto por tu configuración.</span></div>
+              <button className="vibe-btn vibe-btn-ghost" style={{ padding: '8px 12px', minHeight: 36 }} onClick={() => setRevealed(true)}>Mostrar de todos modos</button>
+            </div>
+          )}
+
+          {!hidden && (<>{editing ? (
             <div style={{ marginTop: 10 }} onClick={(e) => e.stopPropagation()}>
               <textarea className="vibe-input" value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} style={{ resize: 'vertical' }} />
               <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' }}>
@@ -121,18 +132,18 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 4 }}>{quoteAuthor ? `${quoteAuthor.name} @${quoteAuthor.handle}` : 'Publicación'}</div>
               <div style={{ fontSize: 14, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{quoteOf.content || 'Publicación multimedia'}</div>
             </div>
-          )}
+          )}</>)}
 
           {err && <div style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)', display:'flex', gap:6, alignItems:'center' }}><AlertCircle size={14}/><span>{err}</span></div>}
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, maxWidth: 460, gap: 4 }}>
+          {!hidden && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, maxWidth: 460, gap: 4 }}>
             <button style={statBtn(false)} onClick={(e) => { e.stopPropagation(); navigate(`/post/${post.id}`); }} aria-label="Comentarios"><MessageCircle size={18} /><span style={{ fontSize: 13 }}>{stats.comments || ''}</span></button>
             <button style={statBtn(stats.reposted)} onClick={onRepost} disabled={busy==='repost'} aria-label="Republicar"><Repeat2 size={18} /><span style={{ fontSize: 13 }}>{stats.reposts || ''}</span></button>
             <button style={statBtn(stats.liked)} onClick={onLike} disabled={busy==='like'} aria-label="Me gusta"><Heart size={18} fill={stats.liked ? 'currentColor' : 'none'} /><span style={{ fontSize: 13 }}>{stats.likes || ''}</span></button>
             <button style={statBtn(stats.bookmarked)} onClick={onBookmark} disabled={busy==='bookmark'} aria-label="Guardar"><Bookmark size={18} fill={stats.bookmarked ? 'currentColor' : 'none'} /></button>
             <button style={statBtn(false)} onClick={(e) => { e.stopPropagation(); setQuoteOpen((v) => !v); }} aria-label="Citar"><Quote size={18} /></button>
             <button style={statBtn(false)} onClick={onShare} aria-label="Compartir"><Share size={18} /><span style={{ fontSize: 12 }}>{copied ? 'Copiado' : ''}</span></button>
-          </div>
+          </div>}
 
           {quoteOpen && (
             <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}>

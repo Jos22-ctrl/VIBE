@@ -18,6 +18,8 @@ export interface User {
   botBadge?: string;
   verified?: boolean;
   isPrivate?: boolean;
+  isAdult?: boolean;
+  underReview?: boolean;
   pinnedPostId?: ID | null;
 }
 
@@ -32,6 +34,7 @@ export interface Post {
   quoteOfPostId?: ID | null;
   repostOfPostId?: ID | null;
   visibility: 'public' | 'followers';
+  isSensitive?: boolean;
 }
 
 export interface Media {
@@ -138,6 +141,8 @@ export interface UserSettings {
   content: {
     sensitiveFilter: boolean;
     mutedWords: string[];
+    isAdult?: boolean;
+    underReview?: boolean;
   };
 }
 
