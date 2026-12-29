@@ -11,13 +11,13 @@ import type { Notification, User } from '@/types';
 
 function iconFor(type: string) {
   switch (type) {
-    case 'like': return <Heart size={18} />;
-    case 'comment': return <MessageCircle size={18} />;
-    case 'repost': return <Repeat2 size={18} />;
-    case 'follow': return <UserPlus size={18} />;
-    case 'mention': return <AtSign size={18} />;
-    case 'message': return <Mail size={18} />;
-    default: return <Bot size={18} />;
+    case 'like': return <Heart size={15} />;
+    case 'comment': return <MessageCircle size={15} />;
+    case 'repost': return <Repeat2 size={15} />;
+    case 'follow': return <UserPlus size={15} />;
+    case 'mention': return <AtSign size={15} />;
+    case 'message': return <Mail size={15} />;
+    default: return <Bot size={15} />;
   }
 }
 
@@ -58,18 +58,15 @@ export default function NotificationsPage() {
 
   return (
     <div>
-      <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--overlay)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--border)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h1 className="page-title" style={{ margin: 0 }}>Notificaciones</h1>
-          <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: 14 }}>Lo que está pasando en tu cuenta.</p>
-        </div>
-        {visibleNotifications.some((n) => !n.read) && <button className="vibe-btn vibe-btn-ghost" style={{ padding: '9px 14px' }} onClick={async () => { try { await markAllNotificationsRead(user.id); await load(); emitRefresh(); } catch(e:any){ setError(e?.message||'Error'); } }}><CheckCheck size={16} /> Marcar todo leído</button>}
+      <header className="page-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <h1 className="page-title">Notificaciones</h1>
+        {visibleNotifications.some((n) => !n.read) && <button className="vibe-btn vibe-btn-ghost" style={{ padding: '7px 11px', fontSize: 13 }} onClick={async () => { try { await markAllNotificationsRead(user.id); await load(); emitRefresh(); } catch(e:any){ setError(e?.message||'Error'); } }}><CheckCheck size={14} /> Marcar leídas</button>}
       </header>
 
-      {error && <div style={{ padding: 20, color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{error}</span></div>}
-      {loading ? <div style={{ padding: 20, display:'grid', gap:10 }}>{[1,2,3].map(i=><div key={i} className="skeleton" style={{height:64}}/>)}</div> : visibleNotifications.length === 0 ? (
+      {error && <div style={{ padding: 14, color: 'var(--text-muted)', display:'flex', gap:8, fontSize:13 }}><AlertCircle size={15}/><span>{error}</span></div>}
+      {loading ? <div style={{ padding: 14, display:'grid', gap:8 }}>{[1,2,3].map(i=><div key={i} className="skeleton" style={{height:56}}/>)}</div> : visibleNotifications.length === 0 ? (
         <div className="empty-state">
-          <div style={{ width: 64, height: 64, borderRadius: 20, background: 'var(--bg-elev-2)', border:'1px solid var(--border)', display: 'grid', placeItems: 'center', margin: '0 auto 16px auto' }}><Bell size={28} /></div>
+          <Bell size={24} style={{ margin: '0 auto 8px auto', display: 'block', color: 'var(--text-faint)' }} />
           <h3>Sin notificaciones</h3>
           <p>Cuando alguien interactúe contigo, lo verás aquí.</p>
         </div>
@@ -78,9 +75,9 @@ export default function NotificationsPage() {
         const targetLink = n.postId ? `/post/${n.postId}` : n.conversationId ? `/messages/${n.conversationId}` : (actor ? `/profile/${actor.handle}` : '#');
         const isFollowRequest = n.type === 'follow' && n.message.includes('solicitó seguirte');
         return (
-          <div key={n.id} style={{ display: 'flex', gap: 14, padding: '16px 20px', borderBottom: '1px solid var(--border-soft)', background: n.read ? 'transparent' : 'var(--bg-elev)', alignItems:'flex-start' }}>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--bg-elev-2)', border:'1px solid var(--border)', display: 'grid', placeItems: 'center', flexShrink: 0, color:'var(--text)' }}>{iconFor(n.type)}</div>
-            {actor ? <img src={actor.avatar} alt={actor.name} style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover', background: '#2a2a2a' }} /> : <div style={{ width: 40, height: 40 }} />}
+          <div key={n.id} style={{ display: 'flex', gap: 10, padding: '11px 16px', borderBottom: '1px solid var(--border-soft)', background: n.read ? 'transparent' : 'var(--bg-elev)', alignItems:'flex-start' }}>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--bg-elev-2)', border:'1px solid var(--border)', display: 'grid', placeItems: 'center', flexShrink: 0, color:'var(--text)' }}>{iconFor(n.type)}</div>
+            {actor ? <img src={actor.avatar} alt={actor.name} style={{ width: 34, height: 34, borderRadius: 10, objectFit: 'cover', background: '#2a2a2a' }} /> : <div style={{ width: 34, height: 34 }} />}
             <div style={{ minWidth: 0, flex: 1 }}>
               <Link to={targetLink} onClick={() => { void markNotificationRead(user.id, n.id).then(()=>emitRefresh()).catch(console.error); }} style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text)', textDecoration:'none' }}>
                 {actor && <span style={{ fontWeight: 700 }}>{actor.name} </span>}<span style={{ color: 'var(--text-muted)' }}>{n.message}</span>

@@ -24,13 +24,13 @@ export default function RecoverPage() {
   };
 
   return (
-    <div className="fade-in">
+    <div>
       <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#8FB0FF', fontSize: 14, marginBottom: 20 }}>
         <ArrowLeft size={16} /> Volver
       </Link>
-      <div style={{ marginBottom: 24 }}>
-        <h2 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Recupera tu contraseña</h2>
-        <p style={{ marginTop: 10, color: '#C2D0E3', lineHeight: 1.7 }}>Te enviaremos un enlace para restablecer tu acceso.</p>
+      <div style={{ marginBottom: 18 }}>
+        <h2 style={{ margin: 0, fontSize: 27, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Recupera tu contraseña</h2>
+        <p style={{ marginTop: 6, color: '#C2D0E3', lineHeight: 1.5, fontSize: 14 }}>Te enviaremos un enlace para restablecer tu acceso.</p>
       </div>
 
       {done ? (
@@ -48,7 +48,7 @@ export default function RecoverPage() {
             <input className="vibe-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" />
           </div>
           {error && <div style={{ color: '#F3F7FF', fontSize: 14, background: '#182233', border: '1px solid #344966', padding: '10px 12px', borderRadius: 10, display:'flex', gap:8 }}><AlertCircle size={16} style={{marginTop:2, flexShrink:0}}/><span>{error}</span></div>}
-          <button type="submit" className="vibe-btn vibe-btn-primary" disabled={loading} style={{ width: '100%', minHeight: 44 }}>
+          <button type="submit" className="vibe-btn vibe-btn-primary" disabled={loading} style={{ width: '100%', minHeight: 40 }}>
             {loading ? 'Enviando...' : 'Enviar enlace'}
           </button>
         </form>

@@ -17,38 +17,31 @@ export default function MysicPage() {
 
   return (
     <div>
-      <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--overlay)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--border)', padding: '16px 20px' }}>
-        <h1 className="page-title" style={{ margin: 0 }}>Mysic</h1>
-        <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: 14 }}>Tu espacio de música. Soporta cualquier formato de audio.</p>
+      <header className="page-header">
+        <h1 className="page-title">Mysic</h1>
       </header>
-      <div style={{ padding: 20, borderBottom: '1px solid var(--border)' }}>
+      <div style={{ padding: 14, borderBottom: '1px solid var(--border)' }}>
         <input ref={inputRef} type="file" accept="audio/*,video/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.wma,.aiff,.alac,.mid,.midi,.mp4,.webm" multiple hidden onChange={(e) => onFiles(e.target.files)} />
         <button className="vibe-btn vibe-btn-primary" onClick={() => inputRef.current?.click()}>Agregar música</button>
-        <p style={{ margin: '12px 0 0 0', color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.7 }}>Puedes cargar música en cualquier formato (reproducción local en esta sesión).</p>
       </div>
       {currentTrack && (
-        <div style={{ padding: 20, borderBottom: '1px solid var(--border)', background: 'var(--bg-elev)' }}>
-          <div style={{ fontWeight: 700, marginBottom: 8 }}>{currentTrack.name}</div>
-          {currentTrack.type.startsWith('video') ? <video controls autoPlay src={currentTrack.url} style={{ width: '100%', maxHeight: 320 }} /> : <audio controls autoPlay src={currentTrack.url} style={{ width: '100%' }} />}
+        <div style={{ padding: 14, borderBottom: '1px solid var(--border)', background: 'var(--bg-elev)' }}>
+          <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>{currentTrack.name}</div>
+          {currentTrack.type.startsWith('video') ? <video controls autoPlay src={currentTrack.url} style={{ width: '100%', maxHeight: 280 }} /> : <audio controls autoPlay src={currentTrack.url} style={{ width: '100%' }} />}
         </div>
       )}
       <div>
-        {tracks.length === 0 ? <div className="empty-state"><h3>No hay música todavía</h3><p>Agrega canciones en cualquier formato para reproducirlas aquí.</p></div> : tracks.map((t) => (
-          <div key={t.id} style={{ padding: '14px 20px', borderBottom: '1px solid var(--border-soft)', display: 'flex', gap: 12, alignItems: 'center' }}>
-            <button onClick={() => setCurrent(t.id)} style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', minHeight: 44, padding: 0 }}>
-              <div style={{ fontWeight: current === t.id ? 800 : 500 }}>{t.name}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 4 }}>{t.type || 'audio'}</div>
+        {tracks.length === 0 ? <div className="empty-state"><p>Agrega canciones para reproducirlas aquí.</p></div> : tracks.map((t) => (
+          <div key={t.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-soft)', display: 'flex', gap: 10, alignItems: 'center' }}>
+            <button onClick={() => setCurrent(t.id)} style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', minHeight: 36, padding: 0 }}>
+              <div style={{ fontWeight: current === t.id ? 800 : 500, fontSize: 14 }}>{t.name}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 2 }}>{t.type || 'audio'}</div>
             </button>
-            <button className="vibe-btn vibe-btn-ghost" style={{ padding: '8px 12px' }} onClick={() => { setTracks((prev)=>prev.filter(x=>x.id!==t.id)); if(current===t.id) setCurrent(null); }}>Quitar</button>
+            <button className="vibe-btn vibe-btn-ghost" style={{ padding: '7px 11px' }} onClick={() => { setTracks((prev)=>prev.filter(x=>x.id!==t.id)); if(current===t.id) setCurrent(null); }}>Quitar</button>
           </div>
         ))}
       </div>
-      <div style={{ padding: 20, color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.8, borderTop: '1px solid var(--border)' }}>
-        Desarrollado por X21 Group ⚡
-Con el apoyo de OpenCode
-Hecho con 💙 en Guatemala 🇬🇹, corazón del Mundo Maya
-      </div>
-    </div>
+          </div>
   );
 }
 

@@ -58,18 +58,17 @@ export default function PostDetailPage() {
 
   return (
     <div>
-      <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--overlay)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--border)', padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
-        <Link to="/" style={{ color: 'var(--text)', display: 'grid', placeItems: 'center', minWidth:44, minHeight:44 }}><ArrowLeft size={20} /></Link>
-        <h1 className="page-title" style={{ margin: 0, fontSize: 18 }}>Publicación</h1>
+      <header className="page-header" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <Link to="/" style={{ color: 'var(--text)', display: 'grid', placeItems: 'center', minWidth: 36, minHeight: 36 }}><ArrowLeft size={18} /></Link>
+        <h1 className="page-title">Publicación</h1>
       </header>
 
       <PostCard post={post} />
 
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Responder</div>
-        {replyTo && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>Respondiendo a un comentario <button onClick={() => setReplyTo(null)} style={{ color: 'var(--text)', background: 'none', border: 'none', cursor: 'pointer', textDecoration:'underline' }}>(cancelar)</button></div>}
-        <div style={{ display: 'flex', gap: 12 }}>
-          {user && <img src={user.avatar} alt={user.name} style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover' }} />}
+      <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
+        {replyTo && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Respondiendo a un comentario <button onClick={() => setReplyTo(null)} style={{ color: 'var(--text)', background: 'none', border: 'none', cursor: 'pointer', textDecoration:'underline' }}>(cancelar)</button></div>}
+        <div style={{ display: 'flex', gap: 10 }}>
+          {user && <img src={user.avatar} alt={user.name} style={{ width: 34, height: 34, borderRadius: 10, objectFit: 'cover' }} />}
           <div style={{ flex: 1 }}>
             <textarea className="vibe-input" rows={3} placeholder="Escribe una respuesta..." value={text} onChange={(e) => setText(e.target.value)} style={{ resize: 'vertical' }} />
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
@@ -89,8 +88,8 @@ export default function PostDetailPage() {
           const author = authors[c.authorId];
           if (!author) return null;
           return (
-            <div key={c.id} style={{ padding: '14px 20px', borderBottom: '1px solid var(--border-soft)', display: 'flex', gap: 12 }}>
-              <Link to={`/profile/${author.handle}`}><img src={author.avatar} alt={author.name} style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover' }} /></Link>
+            <div key={c.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-soft)', display: 'flex', gap: 10 }}>
+              <Link to={`/profile/${author.handle}`}><img src={author.avatar} alt={author.name} style={{ width: 34, height: 34, borderRadius: 10, objectFit: 'cover' }} /></Link>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <Link to={`/profile/${author.handle}`} style={{ fontWeight: 700, fontSize: 14 }}>{author.name}</Link>

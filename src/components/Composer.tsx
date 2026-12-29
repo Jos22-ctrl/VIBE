@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Image as ImageIcon, Video, X, Smile, AlertCircle, ShieldAlert } from 'lucide-react';
+import { Image as ImageIcon, Video, X, AlertCircle, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { createPost, uploadPostMedia } from '@/services/posts';
 import { emitRefresh } from '@/hooks/useAppData';
@@ -69,10 +69,10 @@ export function Composer({ placeholder = '¿Qué está pasando?', replyToPostId 
   };
 
   return (
-    <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-soft)', display: 'flex', gap: 12 }}>
-      <img src={user.avatar} alt={user.name} style={{ width: 44, height: 44, borderRadius: 14, objectFit: 'cover', background: '#2a2a2a', flexShrink: 0 }} />
+    <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-soft)', display: 'flex', gap: 10 }}>
+      <img src={user.avatar} alt={user.name} style={{ width: 38, height: 38, borderRadius: 11, objectFit: 'cover', background: '#2a2a2a', flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <textarea id="composer-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} rows={2} style={{ width: '100%', background: 'transparent', border: 'none', outline: 'none', resize: 'none', fontSize: 18, lineHeight: 1.5, color: 'var(--text)', padding: '8px 0' }} />
+        <textarea id="composer-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} rows={2} style={{ width: '100%', background: 'transparent', border: 'none', outline: 'none', resize: 'none', fontSize: 16, lineHeight: 1.5, color: 'var(--text)', padding: '6px 0' }} />
         {media.length > 0 && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
             {media.map((m, idx) => (
@@ -86,18 +86,17 @@ export function Composer({ placeholder = '¿Qué está pasando?', replyToPostId 
           </div>
         )}
         {error && <div style={{ marginTop: 10, color: 'var(--text)', fontSize: 13, display:'flex', gap:8, alignItems:'center' }}><AlertCircle size={14}/><span>{error}</span></div>}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border-soft)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--border-soft)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, color: 'var(--text-muted)' }}>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => handleFiles(e.target.files, 'image')} />
             <input ref={videoRef} type="file" accept="video/*" hidden onChange={(e) => handleFiles(e.target.files, 'video')} />
-            <button onClick={() => fileRef.current?.click()} title="Añadir imagen" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: 8, borderRadius: 10, cursor: 'pointer', minWidth:44, minHeight:44 }}><ImageIcon size={20} /></button>
-            <button onClick={() => videoRef.current?.click()} title="Añadir vídeo" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: 8, borderRadius: 10, cursor: 'pointer', minWidth:44, minHeight:44 }}><Video size={20} /></button>
-            <button onClick={() => setText((t) => t + ' 😊')} title="Emoji" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: 8, borderRadius: 10, cursor: 'pointer', minWidth:44, minHeight:44 }}><Smile size={20} /></button>
+            <button onClick={() => fileRef.current?.click()} title="Añadir imagen" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: 6, borderRadius: 8, cursor: 'pointer', minWidth:36, minHeight:36 }}><ImageIcon size={18} /></button>
+            <button onClick={() => videoRef.current?.click()} title="Añadir vídeo" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: 6, borderRadius: 8, cursor: 'pointer', minWidth:36, minHeight:36 }}><Video size={18} /></button>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {isAdult && <span className="adult-badge">+18</span>}
-            <span style={{ fontSize: 13, color: remaining < 0 ? 'var(--danger)' : 'var(--text-faint)' }}>{remaining}</span>
-            <button className="vibe-btn vibe-btn-primary" onClick={() => void submit()} disabled={!canPost} style={{ padding: '10px 20px' }}>
+            <span style={{ fontSize: 12, color: remaining < 0 ? 'var(--danger)' : 'var(--text-faint)' }}>{remaining}</span>
+            <button className="vibe-btn vibe-btn-primary" onClick={() => void submit()} disabled={!canPost} style={{ padding: '8px 16px' }}>
               {loading ? 'Publicando...' : 'Publicar'}
             </button>
           </div>

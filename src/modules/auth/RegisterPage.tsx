@@ -27,13 +27,13 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="fade-in">
-      <div style={{ marginBottom: 28 }}>
-        <h2 style={{ margin: 0, fontSize: 32, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Crea tu cuenta</h2>
-        <p style={{ marginTop: 10, color: '#C2D0E3', lineHeight: 1.6 }}>Únete a VIBE y forma parte de la conversación.</p>
+    <div>
+      <div style={{ marginBottom: 20 }}>
+        <h2 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Crea tu cuenta</h2>
+        <p style={{ marginTop: 6, color: '#C2D0E3', lineHeight: 1.5, fontSize: 14 }}>Únete a VIBE y forma parte de la conversación.</p>
       </div>
 
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <Field label="Nombre">
           <input className="vibe-input" value={form.name} onChange={set('name')} placeholder="Tu nombre" />
         </Field>
@@ -57,7 +57,7 @@ export default function RegisterPage() {
 
         {error && <div style={{ color: '#F3F7FF', fontSize: 14, background: '#182233', border: '1px solid #344966', padding: '10px 12px', borderRadius: 10, display:'flex', gap:8, alignItems:'flex-start' }}><AlertCircle size={16} style={{marginTop:2, flexShrink:0}}/><span>{error}</span></div>}
 
-        <button type="submit" disabled={loading} className="vibe-btn vibe-btn-primary" style={{ width: '100%', marginTop: 6, minHeight: 44 }}>
+        <button type="submit" disabled={loading} className="vibe-btn vibe-btn-primary" style={{ width: '100%', marginTop: 4, minHeight: 40 }}>
           {loading ? 'Creando cuenta...' : 'Crear cuenta'}
         </button>
       </form>

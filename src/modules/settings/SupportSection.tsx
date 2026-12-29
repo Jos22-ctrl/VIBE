@@ -170,12 +170,12 @@ export function SupportSection() {
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div className="vibe-card" style={{ padding: 18 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
+      <div className="vibe-card" style={{ padding: 14 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start", flexWrap: "wrap" }}>
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-              <LifeBuoy size={18} color="var(--text-muted)" />
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Soporte y Recomendaciones</h3>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+              <LifeBuoy size={16} color="var(--text-muted)" />
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>Soporte y Recomendaciones</h3>
             </div>
             <p style={{ margin: 0, color: "var(--text-muted)", lineHeight: 1.7, fontSize: 14 }}>
               Envíanos un problema o una recomendación. <span style={{ color: "var(--text)" }}>Te responderemos cuando podamos.</span>
@@ -198,7 +198,7 @@ export function SupportSection() {
       {ok && <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--bg-elev)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 14 }}>{ok}</div>}
 
       {!adminView && (
-        <div className="vibe-card" style={{ padding: 18 }}>
+        <div className="vibe-card" style={{ padding: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <MessageSquarePlus size={16} color="var(--text-muted)" />
             <div style={{ fontWeight: 700 }}>Nuevo mensaje</div>
@@ -233,7 +233,7 @@ export function SupportSection() {
       )}
 
       <div className="vibe-card" style={{ padding: 0, overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "320px minmax(0,1fr)", minHeight: 420 }} className="support-grid">
+        <div style={{ display: "grid", gridTemplateColumns: "220px minmax(0,1fr)", minHeight: 320 }} className="support-grid">
           <div style={{ borderRight: "1px solid var(--border)", minWidth: 0 }}>
             <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)", fontWeight: 700, fontSize: 14 }}>
               {adminView ? "Todos los tickets" : "Mis tickets"}
@@ -330,7 +330,7 @@ export function SupportSection() {
         </div>
       </div>
 
-      <style>{`@media (max-width: 900px){ .support-grid{ grid-template-columns: 1fr !important; } .support-grid > div:first-child{ border-right:none !important; border-bottom:1px solid var(--border); } }`}</style>
+      <style>{`@media (max-width: 760px){ .support-grid{ grid-template-columns: 1fr !important; } .support-grid > div:first-child{ border-right:none !important; border-bottom:1px solid var(--border); } }`}</style>
     </div>
   );
 }

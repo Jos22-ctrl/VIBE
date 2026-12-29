@@ -69,29 +69,29 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
   const onSaveEdit = async () => { if (!user || !editText.trim()) return; try { await editPost(post.id, user.id, editText); setEditing(false); await load(); emitRefresh(); } catch (e: any) { setErr(e?.message || 'No se pudo editar.'); } };
   const onQuote = async () => { if (!user || !quoteText.trim()) return; try { await createPost(user.id, quoteText, [], { quoteOfPostId: post.id }); setQuoteText(''); setQuoteOpen(false); emitRefresh(); } catch (e: any) { setErr(e?.message || 'No se pudo citar.'); } };
 
-  const statBtn = (active: boolean) => ({ background: 'none', border: 'none', color: active ? 'var(--text)' : 'var(--text-muted)', fontWeight: active ? 700 : 400, cursor: 'pointer', display:'inline-flex', alignItems:'center', gap:6, minHeight:44, minWidth:44, padding:'8px 0' } as const);
+  const statBtn = (active: boolean) => ({ background: 'none', border: 'none', color: active ? 'var(--text)' : 'var(--text-muted)', fontWeight: active ? 700 : 400, cursor: 'pointer', display:'inline-flex', alignItems:'center', gap:5, minHeight:36, minWidth:36, padding:'6px 0' } as const);
 
   return (
-    <article className="fade-in" onClick={() => navigate(`/post/${post.id}`)} style={{ padding: compact ? '14px 16px' : '16px 20px', borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'background .15s ease' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover)'; }} onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+    <article onClick={() => navigate(`/post/${post.id}`)} style={{ padding: compact ? '10px 14px' : '12px 16px', borderBottom: '1px solid var(--border-soft)', cursor: 'pointer' }}>
       {showReplyContext && replyTo && <div style={{ marginLeft: 52, marginBottom: 6, fontSize: 13, color: 'var(--text-faint)' }}>Respondiendo a una publicación</div>}
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         <Link to={`/profile/${author.handle}`} onClick={(e) => e.stopPropagation()}>
-          <img src={author.avatar} alt={author.name} style={{ width: 44, height: 44, borderRadius: 14, objectFit: 'cover', background: '#2a2a2a', flexShrink: 0 }} />
+          <img src={author.avatar} alt={author.name} style={{ width: 38, height: 38, borderRadius: 11, objectFit: 'cover', background: '#2a2a2a', flexShrink: 0 }} />
         </Link>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap' }}>
-              <Link to={`/profile/${author.handle}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)' }}>{author.name}</Link>
-              {author.verified && <BadgeCheck size={16} color="var(--text-muted)" />}
-              {author.kind === 'bot' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: 'var(--text)', background: 'var(--bg-elev-2)', padding: '2px 8px', borderRadius: 999, border: '1px solid var(--border)' }}><Bot size={12} /> {author.botBadge || 'Bot'}</span>}
+              <Link to={`/profile/${author.handle}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{author.name}</Link>
+              {author.verified && <BadgeCheck size={14} color="var(--text-muted)" />}
+              {author.kind === 'bot' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, fontWeight: 700, color: 'var(--text)', background: 'var(--bg-elev-2)', padding: '1px 6px', borderRadius: 999, border: '1px solid var(--border)' }}><Bot size={11} /> {author.botBadge || 'Bot'}</span>}
               {sensitive && <span className="adult-badge">+18</span>}
-              <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>@{author.handle}</span>
-              <span style={{ color: 'var(--text-faint)', fontSize: 14 }}>· {timeAgo(post.createdAt)}</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>@{author.handle}</span>
+              <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>· {timeAgo(post.createdAt)}</span>
               {post.editedAt && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>(editado)</span>}
             </div>
             {isOwner && (
               <div style={{ position: 'relative' }}>
-                <button onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', padding: 10, borderRadius: 8, cursor: 'pointer', minWidth:44, minHeight:44 }}><MoreHorizontal size={18} /></button>
+                <button onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', padding: 6, borderRadius: 8, cursor: 'pointer', minWidth:36, minHeight:36 }}><MoreHorizontal size={17} /></button>
                 {menuOpen && (
                   <div style={{ position: 'absolute', right: 0, top: 40, background: 'var(--bg-elev)', border: '1px solid var(--border)', borderRadius: 12, minWidth: 170, boxShadow: 'var(--shadow)', zIndex: 20, overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
                     <button onClick={() => { setEditing(true); setMenuOpen(false); }} style={{ display: 'flex', width: '100%', gap: 10, alignItems: 'center', padding: '12px 14px', background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', textAlign: 'left', minHeight:44 }}><Pencil size={15} /> Editar</button>
@@ -103,8 +103,8 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
           </div>
 
           {hidden && (
-            <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10, padding: '14px 16px', borderRadius: 14, border: '1px solid var(--border)', background: 'var(--bg-elev)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: 'var(--text-muted)' }}><ShieldAlert size={18} /><span>Contenido sensible (+18) oculto por tu configuración.</span></div>
+            <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 8, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-elev)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-muted)' }}><ShieldAlert size={16} /><span>Contenido sensible (+18) oculto.</span></div>
               <button className="vibe-btn vibe-btn-ghost" style={{ padding: '8px 12px', minHeight: 36 }} onClick={() => setRevealed(true)}>Mostrar de todos modos</button>
             </div>
           )}
@@ -118,12 +118,12 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
               </div>
             </div>
           ) : (
-            <div className="post-content" style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65, color: 'var(--text)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{renderContent(post.content)}</div>
+            <div className="post-content" style={{ marginTop: 4, fontSize: 14, lineHeight: 1.55, color: 'var(--text)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{renderContent(post.content)}</div>
           )}
 
           {post.media && post.media.length > 0 && (
             <div style={{ marginTop: 12, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--border)', background: '#0f0f0f' }}>
-              {post.media.map((m) => m.type === 'image' ? <img key={m.id} src={m.url} alt={m.alt || ''} style={{ width: '100%', display: 'block', maxHeight: 420, objectFit: 'cover' }} /> : <video key={m.id} src={m.url} controls style={{ width: '100%', display: 'block', maxHeight: 420 }} />)}
+              {post.media.map((m) => m.type === 'image' ? <img key={m.id} src={m.url} alt={m.alt || ''} style={{ width: '100%', display: 'block', maxHeight: 320, objectFit: 'cover' }} /> : <video key={m.id} src={m.url} controls style={{ width: '100%', display: 'block', maxHeight: 320 }} />)}
             </div>
           )}
 
@@ -136,13 +136,13 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
 
           {err && <div style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)', display:'flex', gap:6, alignItems:'center' }}><AlertCircle size={14}/><span>{err}</span></div>}
 
-          {!hidden && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, maxWidth: 460, gap: 4 }}>
-            <button style={statBtn(false)} onClick={(e) => { e.stopPropagation(); navigate(`/post/${post.id}`); }} aria-label="Comentarios"><MessageCircle size={18} /><span style={{ fontSize: 13 }}>{stats.comments || ''}</span></button>
-            <button style={statBtn(stats.reposted)} onClick={onRepost} disabled={busy==='repost'} aria-label="Republicar"><Repeat2 size={18} /><span style={{ fontSize: 13 }}>{stats.reposts || ''}</span></button>
-            <button style={statBtn(stats.liked)} onClick={onLike} disabled={busy==='like'} aria-label="Me gusta"><Heart size={18} fill={stats.liked ? 'currentColor' : 'none'} /><span style={{ fontSize: 13 }}>{stats.likes || ''}</span></button>
-            <button style={statBtn(stats.bookmarked)} onClick={onBookmark} disabled={busy==='bookmark'} aria-label="Guardar"><Bookmark size={18} fill={stats.bookmarked ? 'currentColor' : 'none'} /></button>
-            <button style={statBtn(false)} onClick={(e) => { e.stopPropagation(); setQuoteOpen((v) => !v); }} aria-label="Citar"><Quote size={18} /></button>
-            <button style={statBtn(false)} onClick={onShare} aria-label="Compartir"><Share size={18} /><span style={{ fontSize: 12 }}>{copied ? 'Copiado' : ''}</span></button>
+          {!hidden && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, maxWidth: 400, gap: 2 }}>
+            <button style={statBtn(false)} onClick={(e) => { e.stopPropagation(); navigate(`/post/${post.id}`); }} aria-label="Comentarios"><MessageCircle size={16} /><span style={{ fontSize: 12 }}>{stats.comments || ''}</span></button>
+            <button style={statBtn(stats.reposted)} onClick={onRepost} disabled={busy==='repost'} aria-label="Republicar"><Repeat2 size={16} /><span style={{ fontSize: 12 }}>{stats.reposts || ''}</span></button>
+            <button style={statBtn(stats.liked)} onClick={onLike} disabled={busy==='like'} aria-label="Me gusta"><Heart size={16} fill={stats.liked ? 'currentColor' : 'none'} /><span style={{ fontSize: 12 }}>{stats.likes || ''}</span></button>
+            <button style={statBtn(stats.bookmarked)} onClick={onBookmark} disabled={busy==='bookmark'} aria-label="Guardar"><Bookmark size={16} fill={stats.bookmarked ? 'currentColor' : 'none'} /></button>
+            <button style={statBtn(false)} onClick={(e) => { e.stopPropagation(); setQuoteOpen((v) => !v); }} aria-label="Citar"><Quote size={16} /></button>
+            <button style={statBtn(false)} onClick={onShare} aria-label="Compartir"><Share size={16} /><span style={{ fontSize: 12 }}>{copied ? 'Copiado' : ''}</span></button>
           </div>}
 
           {quoteOpen && (

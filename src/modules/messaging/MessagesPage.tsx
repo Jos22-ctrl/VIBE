@@ -92,20 +92,17 @@ export default function MessagesPage() {
 
   return (
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
-      <header style={{ padding: 'calc(14px + env(safe-area-inset-top, 0px)) 20px 14px 20px', borderBottom: '1px solid var(--border-soft)', background: 'var(--overlay)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', position: 'sticky', top: 0, zIndex: 10 }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
-          <div>
-            <h1 className="page-title" style={{ margin: 0, fontSize: 22 }}>Mensajes</h1>
-            <p style={{ margin:'4px 0 0 0', color:'var(--text-muted)', fontSize:13 }}>Conversaciones privadas</p>
-          </div>
-          <button className="vibe-btn vibe-btn-primary" style={{ padding: '10px 14px' }} onClick={() => setNewOpen((v)=>!v)}><MessageSquarePlus size={16}/> Nuevo</button>
+      <header className="page-header" style={{ padding: 'calc(10px + env(safe-area-inset-top, 0px)) 14px 10px 14px' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
+          <h1 className="page-title">Mensajes</h1>
+          <button className="vibe-btn vibe-btn-primary" style={{ padding: '8px 12px' }} onClick={() => setNewOpen((v)=>!v)}><MessageSquarePlus size={15}/> Nuevo</button>
         </div>
       </header>
 
-      {error && <div style={{ padding: '10px 20px', color: 'var(--text-muted)', display:'flex', gap:8, borderBottom:'1px solid var(--border-soft)' }}><AlertCircle size={16}/><span>{error}</span></div>}
-      <div className={`messages-grid ${active ? '' : 'no-active'}`} style={{ display: 'grid', gridTemplateColumns: active ? '340px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }}>
+      {error && <div style={{ padding: '8px 14px', color: 'var(--text-muted)', display:'flex', gap:8, borderBottom:'1px solid var(--border-soft)', fontSize:13 }}><AlertCircle size={15}/><span>{error}</span></div>}
+      <div className={`messages-grid ${active ? '' : 'no-active'}`} style={{ display: 'grid', gridTemplateColumns: active ? '300px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }}>
         <div className={active ? 'msg-list-pane' : ''} style={{ borderRight: active ? '1px solid var(--border-soft)' : 'none', minHeight: 0, overflowY: 'auto', display: 'block', background: 'var(--bg)' }}>
-          <div style={{ padding: 14, borderBottom:'1px solid var(--border-soft)' }}>
+          <div style={{ padding: 10, borderBottom:'1px solid var(--border-soft)' }}>
             <div style={{ position: 'relative' }}>
               <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
               <input className="vibe-input vibe-input-icon" placeholder="Buscar conversaciones" value={query} onChange={(e) => setQuery(e.target.value)} style={{ padding: '10px 12px 10px 38px', background:'var(--bg-elev)' }} />
@@ -136,9 +133,9 @@ export default function MessagesPage() {
           ) : filteredRows.map((row) => {
             const { conv: c, other: o, last, unread } = row; if (!o) return null; const isActive = c.id === active?.id;
             return (
-              <button key={c.id} onClick={() => navigate(`/messages/${c.id}`)} style={{ width: '100%', padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center', background: isActive ? 'var(--bg-elev)' : 'transparent', border: 'none', borderBottom: '1px solid var(--border-soft)', cursor: 'pointer', textAlign: 'left', minHeight:76 }}>
+              <button key={c.id} onClick={() => navigate(`/messages/${c.id}`)} style={{ width: '100%', padding: '9px 12px', display: 'flex', gap: 10, alignItems: 'center', background: isActive ? 'var(--bg-elev)' : 'transparent', border: 'none', borderBottom: '1px solid var(--border-soft)', cursor: 'pointer', textAlign: 'left', minHeight: 60 }}>
                 <div style={{ position:'relative', flexShrink:0 }}>
-                  <img src={o.avatar} alt={o.name} style={{ width: 48, height: 48, borderRadius: 16, objectFit: 'cover', background: '#2a2a2a' }} />
+                  <img src={o.avatar} alt={o.name} style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover', background: '#2a2a2a' }} />
                   {unread > 0 && <span style={{ position:'absolute', right:-2, top:-2, minWidth:18, height:18, padding:'0 4px', borderRadius:999, background:'var(--text)', color:'var(--bg)', fontSize:10, fontWeight:700, display:'grid', placeItems:'center', border:'2px solid var(--bg)' }}>{unread > 9 ? '9+' : unread}</span>}
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
@@ -151,11 +148,11 @@ export default function MessagesPage() {
         </div>
 
         {active ? (
-          <div className="msg-thread-pane" style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'linear-gradient(180deg, var(--bg) 0%, #0d0d0d 100%)' }}>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-soft)', display: 'flex', alignItems: 'center', gap: 12, background: 'var(--overlay)', backdropFilter:'blur(10px)' }}>
-              <button className="msg-back" onClick={() => navigate('/messages')} style={{ display: 'none', background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', padding: 4, minWidth:44, minHeight:44 }}><ArrowLeft size={20} /></button>
+          <div className="msg-thread-pane" style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+            <div style={{ padding: '9px 14px', borderBottom: '1px solid var(--border-soft)', display: 'flex', alignItems: 'center', gap: 10, background: 'var(--overlay)' }}>
+              <button className="msg-back" onClick={() => navigate('/messages')} style={{ display: 'none', background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', padding: 4, minWidth: 36, minHeight: 36 }}><ArrowLeft size={19} /></button>
               {other && (<>
-                <Link to={`/profile/${other.handle}`}><img src={other.avatar} alt={other.name} style={{ width: 42, height: 42, borderRadius: 14, objectFit: 'cover' }} /></Link>
+                <Link to={`/profile/${other.handle}`}><img src={other.avatar} alt={other.name} style={{ width: 36, height: 36, borderRadius: 11, objectFit: 'cover' }} /></Link>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Link to={`/profile/${other.handle}`} style={{ fontWeight: 700, color:'var(--text)' }}>{other.name}</Link>{other.verified && <BadgeCheck size={16} color="var(--text-muted)" />}{other.kind === 'bot' && <span style={{ fontSize: 11, color: 'var(--text)', background: 'var(--bg-elev-2)', padding: '2px 8px', borderRadius: 999, border: '1px solid var(--border)' }}>{other.botBadge || 'Bot'}</span>}</div>
                   <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{other.kind === 'bot' ? 'Cuenta automatizada · respuestas de prueba' : `@${other.handle}`}</div>
@@ -164,15 +161,14 @@ export default function MessagesPage() {
               </>)}
             </div>
 
-            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {other?.kind === 'bot' && <div style={{ alignSelf: 'center', maxWidth: 440, textAlign: 'center', padding: '10px 14px', background: 'var(--bg-elev)', border: '1px solid var(--border)', borderRadius: 14, color: 'var(--text-muted)', fontSize: 13, lineHeight: 1.6, marginBottom: 6 }}>Conversación con una cuenta automatizada de prueba. Sydia no es una persona real.</div>}
+            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {messages.length === 0 && <div style={{ margin:'auto', textAlign:'center', color:'var(--text-muted)', padding:20 }}><div style={{ color:'var(--text)', fontWeight:700, marginBottom:6 }}>Empieza la conversación</div><div style={{ fontSize:14 }}>Envía un mensaje para saludar.</div></div>}
               {messages.map((m) => {
                 const mine = m.senderId === user.id;
                 return (
                   <div key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: 'min(78%, 560px)' }}>
                     {m.imageUrl && <img src={m.imageUrl} alt="Imagen enviada" style={{ width: '100%', borderRadius: 18, border: '1px solid var(--border)', marginBottom: m.content && m.content !== 'Imagen' ? 6 : 0, display: 'block' }} />}
-                    {(!m.imageUrl || (m.content && m.content !== 'Imagen')) && <div style={{ padding: '12px 14px', borderRadius: mine ? '18px 18px 6px 18px' : '18px 18px 18px 6px', background: mine ? '#F2F2F2' : 'var(--bg-elev)', color: mine ? '#0A0A0A' : 'var(--text)', border: mine ? '1px solid #E5E5E5' : '1px solid var(--border)', lineHeight: 1.55, fontSize: 14, whiteSpace: 'pre-wrap', wordBreak: 'break-word', boxShadow: mine ? 'none' : '0 1px 0 rgba(255,255,255,0.02)' }}>{m.content}</div>}
+                    {(!m.imageUrl || (m.content && m.content !== 'Imagen')) && <div style={{ padding: '9px 12px', borderRadius: mine ? '14px 14px 5px 14px' : '14px 14px 14px 5px', background: mine ? 'var(--btn-primary-bg)' : 'var(--bg-elev)', color: mine ? 'var(--btn-primary-text)' : 'var(--text)', border: mine ? 'none' : '1px solid var(--border)', lineHeight: 1.5, fontSize: 14, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.content}</div>}
                     <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 4, textAlign: mine ? 'right' : 'left', padding: '0 4px' }}>{formatTime(m.createdAt)} {mine && (m.readBy.some((id) => id !== user.id) ? '· Leído' : '· Enviado')}</div>
                   </div>
                 );
@@ -180,13 +176,13 @@ export default function MessagesPage() {
               <div ref={bottomRef} />
             </div>
 
-            <div style={{ padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid var(--border-soft)', background: 'var(--overlay)', backdropFilter:'blur(10px)' }}>
-              {imagePreview && <div style={{ marginBottom: 10, position: 'relative', width: 'fit-content' }}><img src={imagePreview} alt="Vista previa" style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--border)' }} /><button onClick={() => { setImageFile(null); setImagePreview(null); }} style={{ position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 999, background: '#222', color: 'white', border: '1px solid var(--border)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}><X size={12} /></button></div>}
-              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
+            <div style={{ padding: '9px 12px calc(9px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid var(--border-soft)', background: 'var(--overlay)' }}>
+              {imagePreview && <div style={{ marginBottom: 8, position: 'relative', width: 'fit-content' }}><img src={imagePreview} alt="Vista previa" style={{ width: 100, height: 76, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--border)' }} /><button onClick={() => { setImageFile(null); setImagePreview(null); }} style={{ position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 999, background: '#222', color: 'white', border: '1px solid var(--border)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}><X size={12} /></button></div>}
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
                 <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onPickImage(e.target.files?.[0] || null)} />
-                <button onClick={() => fileRef.current?.click()} style={{ background: 'var(--bg-elev)', border: '1px solid var(--border)', color: 'var(--text-muted)', width: 44, height: 44, borderRadius: 12, cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ImageIcon size={18} /></button>
-                <textarea className="vibe-input" rows={1} placeholder="Escribe un mensaje..." value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void onSend(); } }} style={{ resize: 'none', minHeight: 44, maxHeight: 140, background:'var(--bg-elev)' }} />
-                <button className="vibe-btn vibe-btn-primary" onClick={() => void onSend()} disabled={sending || (!text.trim() && !imageFile)} style={{ minWidth: 44, minHeight: 44, padding: '10px 14px' }}><Send size={16} /></button>
+                <button onClick={() => fileRef.current?.click()} style={{ background: 'var(--bg-elev)', border: '1px solid var(--border)', color: 'var(--text-muted)', width: 40, height: 40, borderRadius: 10, cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ImageIcon size={17} /></button>
+                <textarea className="vibe-input" rows={1} placeholder="Escribe un mensaje..." value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void onSend(); } }} style={{ resize: 'none', minHeight: 40, maxHeight: 120, background:'var(--bg-elev)' }} />
+                <button className="vibe-btn vibe-btn-primary" onClick={() => void onSend()} disabled={sending || (!text.trim() && !imageFile)} style={{ minWidth: 40, minHeight: 40, padding: '8px 12px' }}><Send size={15} /></button>
               </div>
             </div>
           </div>

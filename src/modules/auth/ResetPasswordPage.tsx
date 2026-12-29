@@ -43,10 +43,10 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="fade-in">
-      <div style={{ marginBottom: 24 }}>
-        <h2 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Nueva contraseña</h2>
-        <p style={{ marginTop: 10, color: '#C2D0E3', lineHeight: 1.7 }}>Escribe tu nueva contraseña para tu cuenta de VIBE.</p>
+    <div>
+      <div style={{ marginBottom: 18 }}>
+        <h2 style={{ margin: 0, fontSize: 27, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Nueva contraseña</h2>
+        <p style={{ marginTop: 6, color: '#C2D0E3', lineHeight: 1.5, fontSize: 14 }}>Escribe tu nueva contraseña para tu cuenta de VIBE.</p>
       </div>
 
       {ok ? (
@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
             <input className="vibe-input" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repite la contraseña" autoComplete="new-password" />
           </div>
           {error && <div style={{ color: '#F3F7FF', fontSize: 14, background: '#182233', border: '1px solid #344966', padding: '10px 12px', borderRadius: 10, display:'flex', gap:8 }}><AlertCircle size={16} style={{marginTop:2, flexShrink:0}}/><span>{error}</span></div>}
-          <button type="submit" className="vibe-btn vibe-btn-primary" disabled={loading || !ready} style={{ width: '100%', minHeight: 44 }}>
+          <button type="submit" className="vibe-btn vibe-btn-primary" disabled={loading || !ready} style={{ width: '100%', minHeight: 40 }}>
             {loading ? 'Actualizando...' : 'Actualizar contraseña'}
           </button>
         </form>

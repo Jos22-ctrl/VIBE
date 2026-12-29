@@ -26,13 +26,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="fade-in">
-      <div style={{ marginBottom: 28 }}>
-        <h2 style={{ margin: 0, fontSize: 32, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Inicia sesión</h2>
-        <p style={{ marginTop: 10, color: '#C2D0E3', lineHeight: 1.6 }}>Bienvenido de vuelta a VIBE.</p>
+    <div>
+      <div style={{ marginBottom: 20 }}>
+        <h2 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Inicia sesión</h2>
+        <p style={{ marginTop: 6, color: '#C2D0E3', lineHeight: 1.5, fontSize: 14 }}>Bienvenido de vuelta a VIBE.</p>
       </div>
 
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div>
           <label style={{ display: 'block', fontSize: 13, color: '#D7E2F2', marginBottom: 6 }}>Usuario o correo</label>
           <input className="vibe-input" type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="@usuario o tu@correo.com" autoComplete="username" />
@@ -49,7 +49,7 @@ export default function LoginPage() {
 
         {error && <div style={{ color: '#F3F7FF', fontSize: 14, background: '#182233', border: '1px solid #344966', padding: '10px 12px', borderRadius: 10, display:'flex', gap:8, alignItems:'flex-start' }}><AlertCircle size={16} style={{marginTop:2, flexShrink:0}}/><span>{error}</span></div>}
 
-        <button type="submit" disabled={loading} className="vibe-btn vibe-btn-primary" style={{ width: '100%', marginTop: 6, minHeight: 44 }}>
+        <button type="submit" disabled={loading} className="vibe-btn vibe-btn-primary" style={{ width: '100%', marginTop: 4, minHeight: 40 }}>
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
