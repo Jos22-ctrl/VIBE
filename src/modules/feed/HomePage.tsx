@@ -45,7 +45,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <Composer />
+      <div className="fade-in"><Composer /></div>
       {error && <div style={{ padding: 20, color: 'var(--text-muted)', display:'flex', gap:8 }}><AlertCircle size={16}/><span>{error}</span></div>}
       {loading ? (
         <div style={{ padding: 20, display:'grid', gap: 12 }}>{[1,2,3].map(i => <div key={i} className="skeleton" style={{ height: 90 }} />)}</div>

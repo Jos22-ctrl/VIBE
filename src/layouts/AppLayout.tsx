@@ -3,6 +3,7 @@ import { Sidebar, MobileNav } from './Sidebar';
 import { RightRail } from './RightRail';
 import { useAuth } from '@/hooks/useAuth';
 import { MadeInGuatemala } from '@/components/Brand';
+import { CallManager } from '@/components/CallManager';
 
 export function AppLayout() {
   const { user, loading } = useAuth();
@@ -16,6 +17,7 @@ export function AppLayout() {
       </main>
       <RightRail />
       <MobileNav />
+      <CallManager />
     </div>
   );
 }

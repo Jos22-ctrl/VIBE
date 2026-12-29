@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, Bot, Image as ImageIcon, Info, Search, Send, X, AlertCircle, MessageSquarePlus } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Bot, Image as ImageIcon, Info, Search, Send, X, AlertCircle, MessageSquarePlus, Phone, Video } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { emitRefresh, useRefresh } from '@/hooks/useAppData';
 import { getConversationMessages, getOtherParticipant, listConversations, markConversationRead, sendMessage, getOrCreateConversation, subscribeToConversationMessages } from '@/services/messaging';
 import { searchUsers } from '@/services/users';
 import { formatTime, timeAgo } from '@/lib/utils';
+import { requestStartCall } from '@/components/CallManager';
 import type { Conversation, Message, User } from '@/types';
 
 type ConvRow = { conv: Conversation; other: User | null; last: Message | null; unread: number };
@@ -157,7 +158,14 @@ export default function MessagesPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Link to={`/profile/${other.handle}`} style={{ fontWeight: 700, color:'var(--text)' }}>{other.name}</Link>{other.verified && <BadgeCheck size={16} color="var(--text-muted)" />}{other.kind === 'bot' && <span style={{ fontSize: 11, color: 'var(--text)', background: 'var(--bg-elev-2)', padding: '2px 8px', borderRadius: 999, border: '1px solid var(--border)' }}>{other.botBadge || 'Bot'}</span>}</div>
                   <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{other.kind === 'bot' ? 'Cuenta automatizada · respuestas de prueba' : `@${other.handle}`}</div>
                 </div>
-                {other.kind === 'bot' && <div title="Sydia es un bot de prueba" style={{ color: 'var(--text-faint)' }}><Info size={18} /></div>}
+                {other.kind === 'bot' ? (
+                  <div title="Sydia es un bot de prueba" style={{ color: 'var(--text-faint)' }}><Info size={18} /></div>
+                ) : active && (
+                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+                    <button className="vibe-btn vibe-btn-ghost" aria-label="Llamada de voz" title="Llamada de voz" style={{ minWidth: 36, minHeight: 36, padding: 8 }} onClick={() => requestStartCall({ conversationId: active.id, peerId: other.id, peerName: other.name, peerAvatar: other.avatar, mode: 'audio' })}><Phone size={16} /></button>
+                    <button className="vibe-btn vibe-btn-ghost" aria-label="Videollamada" title="Videollamada" style={{ minWidth: 36, minHeight: 36, padding: 8 }} onClick={() => requestStartCall({ conversationId: active.id, peerId: other.id, peerName: other.name, peerAvatar: other.avatar, mode: 'video' })}><Video size={16} /></button>
+                  </div>
+                )}
               </>)}
             </div>
 
