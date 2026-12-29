@@ -94,7 +94,7 @@ export default function MessagesPage() {
   };
 
   return (
-    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+    <div className="messages-page" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
       <header className="page-header" style={{ padding: 'calc(10px + env(safe-area-inset-top, 0px)) 14px 10px 14px' }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
           <h1 className="page-title">Mensajes</h1>
@@ -205,7 +205,12 @@ export default function MessagesPage() {
         )}
       </div>
       <style>{`
-        .msg-list-pane { width: 260px; opacity: 1; transform: translateX(0); transition: width .28s ease, opacity .22s ease, transform .28s ease; }
+        .messages-page { height: 100svh !important; height: 100dvh !important; }
+        @supports (-webkit-touch-callout: none) {
+          .messages-page { height: -webkit-fill-available !important; min-height: -webkit-fill-available !important; }
+        }
+        .msg-list-pane { width: 260px; opacity: 1; transform: translateX(0); transition: width .28s ease, opacity .22s ease, transform .28s ease; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .msg-thread-pane { -webkit-overflow-scrolling: touch; }
         .messages-grid.no-active .msg-list-pane.is-open { width: 100%; }
         .messages-grid.no-active .msg-list-pane { border-right: none; }
         .messages-grid.no-active .msg-thread-pane { display: none !important; }

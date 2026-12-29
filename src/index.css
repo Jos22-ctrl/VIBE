@@ -43,8 +43,8 @@
   --shadow: 0 10px 30px rgba(0,0,0,0.08);
 }
 
-html, body, #root { min-height: 100%; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body, #root { min-height: 100%; min-height: 100svh; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: -webkit-fill-available; }
 body {
   margin: 0;
   background: var(--bg);
@@ -53,8 +53,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: -webkit-fill-available;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+#root { min-height: 100vh; min-height: 100svh; min-height: -webkit-fill-available; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
@@ -71,9 +75,10 @@ img, video { max-width: 100%; }
   margin: 0 auto;
   display: grid;
   grid-template-columns: 210px minmax(0, 580px) minmax(0, 280px);
+  min-height: 100vh;
   min-height: 100dvh;
 }
-.vibe-main { min-width: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 100dvh; }
+.vibe-main { min-width: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 100vh; min-height: 100dvh; }
 .vibe-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); }
 
 .vibe-btn {
@@ -180,9 +185,9 @@ main, header, aside { transition: background-color .2s ease, border-color .2s ea
   .right-rail { display: none !important; }
 }
 @media (max-width: 700px) {
-  .vibe-shell { grid-template-columns: 1fr; }
+  .vibe-shell { grid-template-columns: 1fr; min-height: 100svh; }
   .left-rail { display: none !important; }
-  .vibe-main { border: none; padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  .vibe-main { border: none; padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); min-height: auto; }
   .mobile-nav { display: grid !important; }
   .page-header { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
   .vibe-btn { min-height: 40px; }
@@ -196,7 +201,7 @@ main, header, aside { transition: background-color .2s ease, border-color .2s ea
   .msg-thread-pane .msg-back { display: inline-grid !important; }
 }
 @media (max-width: 700px) {
-  .messages-grid { height: calc(100dvh - 58px - env(safe-area-inset-top, 0px)) !important; }
+  .messages-grid { height: calc(100svh - 62px - env(safe-area-inset-top, 0px)) !important; height: calc(100dvh - 62px - env(safe-area-inset-top, 0px)) !important; }
   .messages-grid .msg-list-pane, .messages-grid .msg-thread-pane { min-height: 0; }
 }
 
