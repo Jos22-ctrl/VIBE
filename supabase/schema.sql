@@ -136,6 +136,8 @@ create table if not exists public.user_settings (
 );
 
 -- Seed Sydia bot profile (no auth user; used as a system/bot identity)
+insert into auth.users (id) values ('00000000-0000-0000-0000-000000000001')
+on conflict (id) do nothing;
 insert into public.profiles (id, name, handle, email, bio, avatar, cover, location, kind, bot_badge, verified, is_private)
 values (
   '00000000-0000-0000-0000-000000000001',

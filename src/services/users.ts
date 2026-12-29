@@ -134,13 +134,7 @@ export async function approveFollowRequest(followerId: string) {
   if (!hasSupabase()) return;
   const sb = requireSupabase();
   const { error } = await sb.rpc('approve_follow', { follower: followerId });
-  if (error) {
-    const m = (error.message || '').toLowerCase();
-    const missing = error.code === 'PGRST202' || (m.includes('function') && m.includes('approve_follow') && m.includes('does not exist'));
-    if (!missing) throw error;
-    const { error: e2 } = await sb.from('follows').update({ status: 'active' }).eq('follower_id', followerId).eq('following_id', (await sb.auth.getUser()).data.user?.id || '');
-    if (e2) throw e2;
-  }
+  if (error) throw error;
   emitRefresh();
 }
 export async function rejectFollowRequest(followerId: string) {
