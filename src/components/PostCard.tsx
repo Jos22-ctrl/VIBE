@@ -72,7 +72,7 @@ export function PostCard({ post, showReplyContext = false, compact = false }: { 
   const statBtn = (active: boolean) => ({ background: 'none', border: 'none', color: active ? 'var(--text)' : 'var(--text-muted)', fontWeight: active ? 700 : 400, cursor: 'pointer', display:'inline-flex', alignItems:'center', gap:5, minHeight:36, minWidth:36, padding:'6px 0' } as const);
 
   return (
-    <article onClick={() => navigate(`/post/${post.id}`)} style={{ padding: compact ? '10px 14px' : '12px 16px', borderBottom: '1px solid var(--border-soft)', cursor: 'pointer' }}>
+    <article className="fade-in" onClick={() => navigate(`/post/${post.id}`)} style={{ padding: compact ? '10px 14px' : '12px 16px', borderBottom: '1px solid var(--border-soft)', cursor: 'pointer' }}>
       {showReplyContext && replyTo && <div style={{ marginLeft: 52, marginBottom: 6, fontSize: 13, color: 'var(--text-faint)' }}>Respondiendo a una publicación</div>}
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         <Link to={`/profile/${author.handle}`} onClick={(e) => e.stopPropagation()}>

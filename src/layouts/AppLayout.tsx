@@ -1,4 +1,4 @@
-import { Outlet, Navigate, useLocation } from 'react-router-dom';
+import { Outlet, Navigate } from 'react-router-dom';
 import { Sidebar, MobileNav } from './Sidebar';
 import { RightRail } from './RightRail';
 import { useAuth } from '@/hooks/useAuth';
@@ -6,12 +6,10 @@ import { MadeInGuatemala } from '@/components/Brand';
 
 export function AppLayout() {
   const { user, loading } = useAuth();
-  const location = useLocation();
   if (loading) return <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', background: 'var(--bg)', color: 'var(--text-muted)' }}>Cargando...</div>;
   if (!user) return <Navigate to="/login" replace />;
-  const wide = ['/settings', '/messages', '/profile'].some((p) => location.pathname.startsWith(p));
   return (
-    <div className={`vibe-shell ${wide ? 'vibe-shell-wide' : ''}`}>
+    <div className="vibe-shell">
       <Sidebar />
       <main className="vibe-main" style={{ minWidth: 0 }}>
         <Outlet />

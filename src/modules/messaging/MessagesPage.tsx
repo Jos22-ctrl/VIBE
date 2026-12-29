@@ -100,7 +100,7 @@ export default function MessagesPage() {
       </header>
 
       {error && <div style={{ padding: '8px 14px', color: 'var(--text-muted)', display:'flex', gap:8, borderBottom:'1px solid var(--border-soft)', fontSize:13 }}><AlertCircle size={15}/><span>{error}</span></div>}
-      <div className={`messages-grid ${active ? '' : 'no-active'}`} style={{ display: 'grid', gridTemplateColumns: active ? '300px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }}>
+      <div className={`messages-grid ${active ? '' : 'no-active'}`} style={{ display: 'grid', gridTemplateColumns: active ? '240px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }}>
         <div className={active ? 'msg-list-pane' : ''} style={{ borderRight: active ? '1px solid var(--border-soft)' : 'none', minHeight: 0, overflowY: 'auto', display: 'block', background: 'var(--bg)' }}>
           <div style={{ padding: 10, borderBottom:'1px solid var(--border-soft)' }}>
             <div style={{ position: 'relative' }}>

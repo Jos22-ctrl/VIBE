@@ -24,7 +24,7 @@ export default function RecoverPage() {
   };
 
   return (
-    <div>
+    <div className="fade-in">
       <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#8FB0FF', fontSize: 14, marginBottom: 20 }}>
         <ArrowLeft size={16} /> Volver
       </Link>

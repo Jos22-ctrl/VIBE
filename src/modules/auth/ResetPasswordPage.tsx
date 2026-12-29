@@ -43,7 +43,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div>
+    <div className="fade-in">
       <div style={{ marginBottom: 18 }}>
         <h2 style={{ margin: 0, fontSize: 27, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Nueva contraseña</h2>
         <p style={{ marginTop: 6, color: '#C2D0E3', lineHeight: 1.5, fontSize: 14 }}>Escribe tu nueva contraseña para tu cuenta de VIBE.</p>

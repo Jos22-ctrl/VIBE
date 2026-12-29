@@ -26,7 +26,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div>
+    <div className="fade-in">
       <div style={{ marginBottom: 20 }}>
         <h2 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', color: '#F3F7FF' }}>Inicia sesión</h2>
         <p style={{ marginTop: 6, color: '#C2D0E3', lineHeight: 1.5, fontSize: 14 }}>Bienvenido de vuelta a VIBE.</p>
