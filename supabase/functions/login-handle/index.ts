@@ -140,7 +140,7 @@ Deno.serve(async (req: Request) => {
     const { data: profile } = await admin
       .from("profiles")
       .select("email")
-      .ilike("handle", handle)
+      .eq("handle", handle)
       .maybeSingle();
 
     const email = typeof profile?.email === "string" ? profile.email.trim().toLowerCase() : "";
