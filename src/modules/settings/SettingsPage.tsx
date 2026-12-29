@@ -83,16 +83,16 @@ export default function SettingsPage() {
       </header>
 
       <div className="settings-grid">
-        <aside aria-label="Secciones de configuración">
-          <nav className="settings-island" style={{ padding: 6 }}>
+        <aside aria-label="Secciones de configuración" className="settings-island settings-nav-shell">
+          <nav className="settings-nav-scroll">
             {tabs.map((t) => { const Icon = t.icon; const active = tab === t.key; return (
               <button key={t.key} className={`settings-nav-btn ${active ? 'active' : ''}`} onClick={() => { setTab(t.key); setMsg(''); setError(''); }} aria-current={active ? 'page' : undefined}>
                 <Icon size={16} /><span>{t.label}</span>
               </button>
             ); })}
           </nav>
-          <div className="settings-island" style={{ padding: 6 }}>
-            <button className="vibe-btn vibe-btn-ghost" style={{ width: '100%' }} onClick={() => void doLogout()}>Cerrar sesión</button>
+          <div className="settings-nav-action">
+            <button className="settings-nav-btn settings-nav-danger" onClick={() => void doLogout()}>Cerrar sesión</button>
           </div>
         </aside>
 

@@ -230,7 +230,14 @@ html[data-font-size="lg"] { font-size: 18px; }
   font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
   background: var(--bg-elev-2); color: var(--text); border: 1px solid var(--border);
 }
-.settings-grid aside { display: flex; gap: 8px; align-items: stretch; }
-.settings-grid aside .settings-island:first-child { display: flex; overflow-x: auto; padding: 6px; flex: 1; gap: 4px; }
+.settings-nav-shell { display: flex; gap: 8px; align-items: center; padding: 6px; overflow: hidden; }
+.settings-nav-scroll { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; }
+.settings-nav-action { flex-shrink: 0; border-left: 1px solid var(--border-soft); padding-left: 8px; }
 .settings-nav-btn { width: auto; white-space: nowrap; padding: 8px 10px; }
-.settings-grid aside .settings-island:last-child { flex-shrink: 0; padding: 6px; }
+.settings-nav-danger { color: var(--text-muted); }
+.settings-nav-danger:hover { color: var(--text); background: var(--bg-hover); }
+@media (max-width: 560px) {
+  .settings-nav-shell { flex-direction: column; align-items: stretch; }
+  .settings-nav-action { border-left: none; border-top: 1px solid var(--border-soft); padding-left: 0; padding-top: 6px; }
+  .settings-nav-danger { width: 100%; justify-content: center; }
+}

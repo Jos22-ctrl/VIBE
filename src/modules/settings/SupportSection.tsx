@@ -170,7 +170,7 @@ export function SupportSection() {
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div className="vibe-card" style={{ padding: 14 }}>
+      <div className="settings-island">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start", flexWrap: "wrap" }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
@@ -198,7 +198,7 @@ export function SupportSection() {
       {ok && <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--bg-elev)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 14 }}>{ok}</div>}
 
       {!adminView && (
-        <div className="vibe-card" style={{ padding: 14 }}>
+        <div className="settings-island">
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <MessageSquarePlus size={16} color="var(--text-muted)" />
             <div style={{ fontWeight: 700 }}>Nuevo mensaje</div>
