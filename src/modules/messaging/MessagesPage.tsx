@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, Bot, Image as ImageIcon, Info, Search, Send, X, AlertCircle, MessageSquarePlus, Phone, Video } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Bot, Image as ImageIcon, Info, Search, Send, X, AlertCircle, MessageSquarePlus, Phone, Video, Users } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { emitRefresh, useRefresh } from '@/hooks/useAppData';
 import { getConversationMessages, getOtherParticipant, listConversations, markConversationRead, sendMessage, getOrCreateConversation, subscribeToConversationMessages } from '@/services/messaging';
@@ -30,6 +30,7 @@ export default function MessagesPage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [listOpen, setListOpen] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -64,6 +65,7 @@ export default function MessagesPage() {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length]);
   useEffect(() => { if (!conversationId) return; const unsub = subscribeToConversationMessages(conversationId, () => { void loadActive(); void loadConversations(); }); return unsub; }, [conversationId, user?.id]);
+  useEffect(() => { if (conversationId) setListOpen(false); else setListOpen(true); }, [conversationId]);
 
   useEffect(() => { let alive = true; (async () => { if (!newOpen) return; try { const r = peopleQuery.trim() ? await searchUsers(peopleQuery.trim()) : []; if (alive) setPeople(r.filter((u)=>u.id!==user?.id)); } catch { if (alive) setPeople([]);} })(); return ()=>{alive=false;}; }, [peopleQuery, newOpen, user?.id]);
 
@@ -96,17 +98,20 @@ export default function MessagesPage() {
       <header className="page-header" style={{ padding: 'calc(10px + env(safe-area-inset-top, 0px)) 14px 10px 14px' }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
           <h1 className="page-title">Mensajes</h1>
-          <button className="vibe-btn vibe-btn-primary" style={{ padding: '8px 12px' }} onClick={() => setNewOpen((v)=>!v)}><MessageSquarePlus size={15}/> Nuevo</button>
+          <button className="vibe-btn vibe-btn-primary" style={{ padding: '8px 12px' }} onClick={() => { setListOpen(true); setNewOpen((v)=>!v); }}><MessageSquarePlus size={15}/> Nuevo</button>
         </div>
       </header>
 
       {error && <div style={{ padding: '8px 14px', color: 'var(--text-muted)', display:'flex', gap:8, borderBottom:'1px solid var(--border-soft)', fontSize:13 }}><AlertCircle size={15}/><span>{error}</span></div>}
-      <div className={`messages-grid ${active ? '' : 'no-active'}`} style={{ display: 'grid', gridTemplateColumns: active ? '240px minmax(0,1fr)' : '1fr', minHeight: 0, flex: 1 }}>
-        <div className={active ? 'msg-list-pane' : ''} style={{ borderRight: active ? '1px solid var(--border-soft)' : 'none', minHeight: 0, overflowY: 'auto', display: 'block', background: 'var(--bg)' }}>
+      <div className={`messages-grid ${active ? '' : 'no-active'} ${listOpen ? 'list-open' : 'list-closed'}`} style={{ display: 'flex', minHeight: 0, flex: 1, overflow: 'hidden' }}>
+        <div className={`msg-list-pane ${listOpen ? 'is-open' : 'is-closed'}`} style={{ minHeight: 0, overflowY: 'auto', overflowX: 'hidden', background: 'var(--bg)', borderRight: '1px solid var(--border-soft)', flexShrink: 0 }}>
           <div style={{ padding: 10, borderBottom:'1px solid var(--border-soft)' }}>
-            <div style={{ position: 'relative' }}>
-              <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
-              <input className="vibe-input vibe-input-icon" placeholder="Buscar conversaciones" value={query} onChange={(e) => setQuery(e.target.value)} style={{ padding: '10px 12px 10px 38px', background:'var(--bg-elev)' }} />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <div style={{ position: 'relative', flex: 1 }}>
+                <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
+                <input className="vibe-input vibe-input-icon" placeholder="Buscar conversaciones" value={query} onChange={(e) => setQuery(e.target.value)} style={{ padding: '10px 12px 10px 38px', background:'var(--bg-elev)' }} />
+              </div>
+              {active && <button className="vibe-btn vibe-btn-ghost" onClick={() => setListOpen(false)} aria-label="Ocultar lista" title="Ocultar lista" style={{ minWidth: 36, minHeight: 36, padding: 8, flexShrink: 0 }}><X size={16} /></button>}
             </div>
           </div>
 
@@ -149,9 +154,10 @@ export default function MessagesPage() {
         </div>
 
         {active ? (
-          <div className="msg-thread-pane" style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+          <div className="msg-thread-pane" style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg)', flex: 1 }}>
             <div style={{ padding: '9px 14px', borderBottom: '1px solid var(--border-soft)', display: 'flex', alignItems: 'center', gap: 10, background: 'var(--overlay)' }}>
               <button className="msg-back" onClick={() => navigate('/messages')} style={{ display: 'none', background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', padding: 4, minWidth: 36, minHeight: 36 }}><ArrowLeft size={19} /></button>
+              {!listOpen && <button className="vibe-btn vibe-btn-ghost show-list-btn" onClick={() => setListOpen(true)} aria-label="Mostrar conversaciones" title="Conversaciones" style={{ minWidth: 36, minHeight: 36, padding: 8, flexShrink: 0 }}><Users size={16} /></button>}
               {other && (<>
                 <Link to={`/profile/${other.handle}`}><img src={other.avatar} alt={other.name} style={{ width: 36, height: 36, borderRadius: 11, objectFit: 'cover' }} /></Link>
                 <div style={{ minWidth: 0, flex: 1 }}>
@@ -195,15 +201,23 @@ export default function MessagesPage() {
             </div>
           </div>
         ) : (
-          <div className="msg-thread-pane" style={{ display: 'grid', placeItems: 'center', color: 'var(--text-muted)', padding: 24 }}><div style={{ textAlign: 'center', maxWidth: 360 }}><div style={{ width:64, height:64, borderRadius:20, border:'1px solid var(--border)', background:'var(--bg-elev)', display:'grid', placeItems:'center', margin:'0 auto 14px auto' }}><MessageSquarePlus size={24}/></div><h3 style={{ color: 'var(--text)', margin: 0 }}>Tus mensajes</h3><p style={{ lineHeight:1.7 }}>Elige una conversación o crea una nueva para empezar.</p></div></div>
+          <div className="msg-thread-pane" style={{ display: 'grid', placeItems: 'center', color: 'var(--text-muted)', padding: 24, flex: 1 }}><div style={{ textAlign: 'center', maxWidth: 360 }}><div style={{ width:64, height:64, borderRadius:20, border:'1px solid var(--border)', background:'var(--bg-elev)', display:'grid', placeItems:'center', margin:'0 auto 14px auto' }}><MessageSquarePlus size={24}/></div><h3 style={{ color: 'var(--text)', margin: 0 }}>Tus mensajes</h3><p style={{ lineHeight:1.7 }}>Elige una conversación o crea una nueva para empezar.</p></div></div>
         )}
       </div>
       <style>{`
+        .msg-list-pane { width: 260px; opacity: 1; transform: translateX(0); transition: width .28s ease, opacity .22s ease, transform .28s ease; }
+        .messages-grid.no-active .msg-list-pane.is-open { width: 100%; }
+        .messages-grid.no-active .msg-list-pane { border-right: none; }
+        .messages-grid.no-active .msg-thread-pane { display: none !important; }
+        .msg-list-pane.is-closed { width: 0 !important; opacity: 0; transform: translateX(-10px); border-right: none !important; pointer-events: none; }
+        .show-list-btn { animation: fadeIn .2s ease; }
         @media (max-width: 860px) {
-          .messages-grid { grid-template-columns: 1fr !important; }
+          .msg-list-pane { width: 100% !important; max-width: none !important; transform: none !important; transition: none; }
           .messages-grid .msg-list-pane { display: ${active ? 'none' : 'block'} !important; border-right: none !important; }
           .messages-grid .msg-thread-pane { display: ${active ? 'flex' : 'none'} !important; }
           .msg-back { display: grid !important; place-items:center; }
+          .show-list-btn { display: none !important; }
+          .msg-list-pane.is-closed { display: none !important; width: 100% !important; opacity: 1; }
         }
       `}</style>
     </div>
